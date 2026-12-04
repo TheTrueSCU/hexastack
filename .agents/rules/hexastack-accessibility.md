@@ -1,5 +1,5 @@
 ---
-trigger: always_on
+trigger: model_decision
 description: WCAG 2.1 AA accessibility invariants, axe-core scans, and UI test parity for hexastack-ui and hexastack-fastapi.
 ---
 
