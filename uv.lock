@@ -2575,7 +2575,7 @@ wheels = [
 
 [[package]]
 name = "hexaqual"
-version = "0.13.1"
+version = "0.14.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "complexipy" },
@@ -2588,14 +2588,15 @@ dependencies = [
     { name = "libcst" },
     { name = "pydantic", version = "2.13.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.15'" },
     { name = "pydantic", version = "2.14.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.15'" },
+    { name = "pytest" },
     { name = "pytest-archon" },
     { name = "pyyaml" },
     { name = "rich" },
     { name = "typer" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/84/5a/092668491c089edb80a735f9c846c8aa3a41231be806858c8a083f530d67/hexaqual-0.13.1.tar.gz", hash = "sha256:747cdf2a0f2fc64cbedc7e68ca5cb44ce19e6e1977beb658b71f836566bfe670", size = 6683166, upload-time = "2026-11-27T06:05:46.506Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ea/20/bbdd057e4417203ad58e2d96199cf31057fa064c932c28957176abf3f77d/hexaqual-0.14.0.tar.gz", hash = "sha256:62ed89df1ddf577751ea536ee1963bd70d992b590d52e0962c937a9f1f84a094", size = 6705925, upload-time = "2026-12-03T23:34:47.015Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a5/53/8787b64dfc9dd273bd8109adfda932a707324f8ec491a0c4e0b504102ed6/hexaqual-0.13.1-py3-none-any.whl", hash = "sha256:27dc5e33fcac1d65efa5388c653f32c0c37bade86bcbb6ee01128558122acf73", size = 355909, upload-time = "2026-11-27T06:05:45.363Z" },
+    { url = "https://files.pythonhosted.org/packages/f6/f0/5ca3b1b2b9c9739112d3ae5ad4df19efb0f50a649fab4bf65f41c9ac10f5/hexaqual-0.14.0-py3-none-any.whl", hash = "sha256:804a8f3c18095cb6cbfc7fc8d4ee88f9fe4c7ea551ee663ffa831d5f0216f208", size = 373990, upload-time = "2026-12-03T23:34:45.522Z" },
 ]
 
 [package.optional-dependencies]
@@ -4093,7 +4094,7 @@ dev = [
     { name = "grpcio-reflection", specifier = ">=1.84.0" },
     { name = "grpcio-tools", specifier = ">=1.84.0" },
     { name = "hashids", specifier = ">=1.3.1" },
-    { name = "hexaqual", extras = ["all"], specifier = ">=0.13.1" },
+    { name = "hexaqual", extras = ["all"], specifier = ">=0.14.0" },
     { name = "hexaqueue", specifier = ">=0.12.2" },
     { name = "httpx", specifier = ">=0.28.1" },
     { name = "huey", specifier = ">=3.4.0" },
@@ -8020,11 +8021,11 @@ wheels = [
 
 [[package]]
 name = "semver"
-version = "3.1.3"
+version = "3.2.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/15/53/9a5ad827127982b7d8e4a5b9d95fcc50c9eb5dec06a4990a9455c77236c8/semver-3.1.3.tar.gz", hash = "sha256:87c113ec65f76e40fa471cce41041382cecf8516240d97e0d8b29d866a0557d1", size = 294258, upload-time = "2026-11-26T09:59:26.013Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/00/72/8b815ec1af19017aa9eacebb242715017d9950490a43319087af7758b19d/semver-3.2.0.tar.gz", hash = "sha256:adf2c822d2d8908a1dce0121da7da6511851fbd33080e61da8d2ba1e0677e8f3", size = 294641, upload-time = "2026-11-26T14:57:42.028Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/6c/9b/62a54478970a9a56b08cef0fb95d8fd1ae22f4859565bcb3fea0395ed92d/semver-3.1.3-py3-none-any.whl", hash = "sha256:3d0612c1d1e7fd52371329f466b0de4a84ffb57fc082b546b9d90657ce77b835", size = 19835, upload-time = "2026-11-26T09:59:24.707Z" },
+    { url = "https://files.pythonhosted.org/packages/04/6b/3d136df12e661b573a66aa322b85361c13ddd6e37351dea4676612bb2a4e/semver-3.2.0-py3-none-any.whl", hash = "sha256:7a90434311f2d9914b1902490439d2c37b9477cd27958ff5f67021afa3e5db0b", size = 19834, upload-time = "2026-11-26T14:57:40.743Z" },
 ]
 
 [[package]]
