@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## v0.13.1 (2026-12-04)
+
+### Features
+- **FastAPI 5xx Alerting (`hexastack-fastapi`)**: Add optional deduplicated `NotificationPort` alerting hook in `register_exception_handlers` and `create_fastapi_app` with non-blocking `BackgroundTask` dispatch, credential redaction, and per-route/exception cooldown deduplication (`#298` / `#301`).
+
+### Tooling & Packaging
+- **CI**: Let `hexaqual test run -A` scope coverage strictly to affected packages on pull requests (`#301`).
+- **Packaging**: Lockstep bump across all workspace packages to `0.13.1`.
+
 ## v0.13.0 (2026-11-27)
 
 ### Features
