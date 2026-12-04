@@ -301,3 +301,151 @@ def test_unhandled_exception_handler_sentry_capture(monkeypatch):
     mock_scope.set_tag.assert_any_call("path", "/sentry-crash")
     mock_scope.set_tag.assert_any_call("method", "GET")
     assert mock_sentry.capture_exception.called
+
+
+def test_5xx_alert_emitted_with_sanitized_message_and_metadata():
+    """Verify unhandled 500 exceptions emit a sanitized NotificationPort alert."""
+    from hexastack_core.adapters.notification import InMemoryNotificationAdapter
+    from hexastack_core.ports.notification import NotificationPriority
+
+    notifier = InMemoryNotificationAdapter()
+    app = FastAPI(title="OrdersService")
+    app.add_middleware(CorrelationHttpMiddleware)
+    register_exception_handlers(app, notification_port=notifier)
+
+    @app.get("/boom/{item_id}")
+    async def boom_endpoint(item_id: str):
+        raise RuntimeError(
+            f"failed for {item_id}: Bearer supersecret_jwt_123 password=hunter2"
+        )
+
+    client = TestClient(app, raise_server_exceptions=False)
+    res = client.get("/boom/42")
+    status = res.status_code
+    assert status == 500
+    assert len(notifier.notifications) == 1
+    record = notifier.notifications[0]
+    assert record.title == "[OrdersService] GET /boom/{item_id} -> 500"
+    assert record.priority == NotificationPriority.HIGH
+    assert record.tags == ["5xx", "server"]
+    assert "RuntimeError" in record.body
+    assert "supersecret_jwt_123" not in record.body
+    assert "hunter2" not in record.body
+    assert "[REDACTED]" in record.body
+    assert "Correlation ID:" in record.body
+
+
+def test_4xx_domain_errors_do_not_emit_alerts():
+    """Verify standard 4xx HexastackError responses do not trigger 5xx alerts."""
+    from hexastack_core.adapters.notification import InMemoryNotificationAdapter
+
+    notifier = InMemoryNotificationAdapter()
+    app = FastAPI()
+    app.add_middleware(CorrelationHttpMiddleware)
+    register_exception_handlers(app, notification_port=notifier)
+
+    @app.get("/missing")
+    async def missing_endpoint():
+        raise UserNotFoundError("User 1 not found")
+
+    client = TestClient(app, raise_server_exceptions=False)
+    res = client.get("/missing")
+    status = res.status_code
+    assert status == 404
+    assert notifier.notifications == []
+
+
+def test_5xx_alert_deduplication_cooldown_window():
+    """Verify identical 5xx alerts are suppressed during cooldown and resume afterwards."""
+    from hexastack_core.adapters.notification import InMemoryNotificationAdapter
+
+    now = [100.0]
+    notifier = InMemoryNotificationAdapter()
+    app = FastAPI(title="QueueAPI")
+    app.add_middleware(CorrelationHttpMiddleware)
+    register_exception_handlers(
+        app,
+        notification_port=notifier,
+        alert_cooldown_seconds=60.0,
+        alert_clock=lambda: now[0],
+    )
+
+    @app.get("/flaky")
+    async def flaky_endpoint():
+        raise RuntimeError("transient db error")
+
+    @app.get("/other")
+    async def other_endpoint():
+        raise ValueError("different route error")
+
+    client = TestClient(app, raise_server_exceptions=False)
+    res1 = client.get("/flaky")
+    assert res1.status_code == 500
+    assert len(notifier.notifications) == 1
+
+    # Within cooldown: suppressed
+    now[0] = 120.0
+    res2 = client.get("/flaky")
+    assert res2.status_code == 500
+    assert len(notifier.notifications) == 1
+
+    # Different route/exception: not suppressed
+    res3 = client.get("/other")
+    assert res3.status_code == 500
+    assert len(notifier.notifications) == 2
+
+    # After cooldown expires: emits again with suppressed count
+    now[0] = 165.0
+    res4 = client.get("/flaky")
+    assert res4.status_code == 500
+    assert len(notifier.notifications) == 3
+    assert "Suppressed during cooldown: 1" in notifier.notifications[2].body
+
+
+def test_5xx_alert_resilient_to_notification_adapter_failure():
+    """Verify NotificationPort failures never break the HTTP 500 response."""
+    from hexastack_core.ports.notification import NotificationPort, NotificationPriority
+
+    class BrokenNotifier(NotificationPort):
+        def notify(
+            self,
+            title: str,
+            body: str,
+            priority: NotificationPriority = NotificationPriority.NORMAL,
+            tags: list[str] | None = None,
+            targets: list[str] | None = None,
+        ) -> bool:
+            raise ConnectionError("ntfy unreachable")
+
+    app = FastAPI()
+    app.add_middleware(CorrelationHttpMiddleware)
+    register_exception_handlers(app, notification_port=BrokenNotifier())
+
+    @app.get("/crash-broken-notify")
+    async def crash_endpoint():
+        raise RuntimeError("boom")
+
+    client = TestClient(app, raise_server_exceptions=False)
+    res = client.get("/crash-broken-notify")
+    status = res.status_code
+    assert status == 500
+    assert res.json()["error"] == "Internal server error"
+
+
+def test_create_fastapi_app_wires_notification_port():
+    """Verify create_fastapi_app forwards notification_port for 5xx alerting."""
+    from hexastack_core.adapters.notification import InMemoryNotificationAdapter
+    from hexastack_fastapi.infra.app import create_fastapi_app
+
+    notifier = InMemoryNotificationAdapter()
+    app = create_fastapi_app(notification_port=notifier)
+
+    @app.get("/app-crash")
+    async def app_crash():
+        raise RuntimeError("app failure")
+
+    client = TestClient(app, raise_server_exceptions=False)
+    res = client.get("/app-crash")
+    status = res.status_code
+    assert status == 500
+    assert len(notifier.notifications) == 1

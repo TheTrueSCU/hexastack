@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from hexastack_core.infra.registries.exception import ExceptionRegistry
 from hexastack_core.ports.container import ContainerPort
 from hexastack_core.ports.logging import LoggingPort
+from hexastack_core.ports.notification import NotificationPort
 from hexastack_cqrs.infra.pipeline import ExecutionPipeline
 from hexastack_fastapi.adapters.docs import mount_zensical_docs
 from hexastack_fastapi.adapters.health import create_health_router
@@ -34,19 +35,23 @@ def create_fastapi_app(
     container: ContainerPort | None = None,
     pipeline: ExecutionPipeline | None = None,
     exception_registry: ExceptionRegistry | None = None,
+    notification_port: NotificationPort | None = None,
+    alert_cooldown_seconds: float = 300.0,
 ) -> FastAPI:
     """Factory creating and configuring a FastAPI application integrated with Hexastack.
 
     Notes/Architectural Intent:
         Assembles FastAPI instance with OpenAPI documentation metadata, CORS middleware,
         Correlation ID ASGI middleware, access logging, health check probes, Zensical docs mounting,
-        unified exception mapping, and DI container lifecycle management.
+        unified exception mapping, optional 5xx NotificationPort alerting, and DI container lifecycle management.
 
     Args:
         config: Optional HexastackFastApiConfig instance.
         container: Optional rodi Container instance.
         pipeline: Optional ExecutionPipeline instance.
         exception_registry: Optional ExceptionRegistry for domain error mapping.
+        notification_port: Optional NotificationPort for real-time 5xx operational alerts.
+        alert_cooldown_seconds: Deduplication window in seconds for identical 5xx alerts.
 
     Returns:
         Configured FastAPI application instance.
@@ -137,7 +142,12 @@ def create_fastapi_app(
     app.add_middleware(CorrelationHttpMiddleware, config=cfg)
 
     # Register unified exception handlers
-    register_exception_handlers(app, exception_registry=exception_registry)
+    register_exception_handlers(
+        app,
+        exception_registry=exception_registry,
+        notification_port=notification_port,
+        alert_cooldown_seconds=alert_cooldown_seconds,
+    )
 
     # Mount health and readiness endpoints if enabled
     if cfg.health.enable:
