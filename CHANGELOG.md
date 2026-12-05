@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## v0.13.2 (2026-12-04)
+
+### Bug Fixes
+- **Apprise Notification Adapter (`hexastack-events`)**: Omit `tag=` filter when dispatching to untagged ad-hoc `targets`, preventing Apprise `NOMATCH` delivery failures.
+
+### Tooling & Packaging
+- **Packaging**: Lockstep bump across all workspace packages to `0.13.2`.
+
 ## v0.13.1 (2026-12-04)
 
 ### Features
