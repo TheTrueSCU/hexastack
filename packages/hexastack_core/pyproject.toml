@@ -21,7 +21,7 @@ debug = [
     "snoop>=0.6.0",
 ]
 filelock = [
-    "filelock>=3.16.0",
+    "filelock>=4.3.0",
 ]
 fsspec = [
     "fsspec>=2024.1.0",
