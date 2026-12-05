@@ -107,13 +107,13 @@ class AppriseNotificationAdapter(NotificationPort):
             ephemeral = apprise_mod.Apprise(asset=getattr(self._apprise, "asset", None))
             for url in targets:
                 ephemeral.add(url)
+            # Ad-hoc targets are registered untagged; passing tag= causes Apprise NOMATCH.
             return bool(
                 ephemeral.notify(
                     title=title,
                     body=body,
                     notify_type=notify_type,
                     body_format=body_format,
-                    tag=tags,
                 )
             )
 

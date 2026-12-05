@@ -73,6 +73,7 @@ def test_apprise_adapter_notify_dispatch() -> None:
         assert result is True
         mock_instance.notify.assert_called_once()
         _, kwargs = mock_instance.notify.call_args
+        _, kwargs = mock_instance.notify.call_args
         assert kwargs["title"] == "500 Internal Server Error"
         assert kwargs["body"] == "**Error**: Database lock timeout"
         assert kwargs["tag"] == ["incident", "backend"]
@@ -112,3 +113,5 @@ def test_apprise_adapter_notify_with_ad_hoc_targets() -> None:
         assert "slack://custom-target" in added_urls
         assert "discord://custom-target" in added_urls
         mock_instance.notify.assert_called_once()
+        _, kwargs = mock_instance.notify.call_args
+        assert "tag" not in kwargs
