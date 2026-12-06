@@ -8,51 +8,32 @@ Notes/Architectural Intent:
 from __future__ import annotations
 
 import asyncio
-import importlib.resources
-import logging
 import os
 from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from hexastack_core.ports.container import ContainerPort
 from hexastack_core.utils.imports import optional_dependency
 from hexastack_cqrs.ports.pipeline import ExecutionPipelinePort
-from hexastack_ui.adapters.nicegui.page import check_nicegui_installed, mount_ui_app
+from hexastack_ui.adapters.nicegui.components import action_group_row
+from hexastack_ui.adapters.nicegui.page import (
+    check_nicegui_installed,
+    mount_static_assets,
+    mount_ui_app,
+    register_responsive_layout,
+)
+from hexastack_ui.adapters.nicegui.tables import (
+    build_mobile_card_slot,
+    create_responsive_table,
+)
 
 if TYPE_CHECKING:
     from fastapi import FastAPI
-
-_fallback_logger = logging.getLogger(__name__)
 
 __all__ = [
     "generate_topology_mermaid",
     "mount_devtools_dashboard",
 ]
-
-
-def _resolve_static_dir() -> Path | None:
-    """Resolve static asset directory using PEP 451/616 importlib.resources.
-
-    Returns:
-        Path to static directory if present, else None.
-    """
-    try:
-        traversable = importlib.resources.files(
-            "hexastack_ui.adapters.nicegui"
-        ).joinpath("static")
-        if traversable.is_dir():
-            if isinstance(traversable, Path):
-                return traversable
-            candidate = Path(str(traversable))
-            if candidate.is_dir():
-                return candidate
-    except (TypeError, FileNotFoundError, ModuleNotFoundError) as exc:
-        _fallback_logger.debug(
-            "Could not resolve static dir via importlib.resources: %s", exc
-        )
-    fallback = Path(__file__).parent / "static"
-    return fallback if fallback.is_dir() else None
 
 
 def _resolve_pipeline_from_container(
@@ -198,7 +179,7 @@ def _render_cqrs_messages(container: ContainerPort) -> None:
     cqrs_rows = commands_list + queries_list
 
     if cqrs_rows:
-        ui.table(
+        create_responsive_table(
             columns=[
                 {
                     "name": "type",
@@ -215,7 +196,13 @@ def _render_cqrs_messages(container: ContainerPort) -> None:
             ],
             rows=cqrs_rows,
             row_key="name",
-        ).classes("w-full mb-6")
+            classes="w-full mb-6",
+            mobile_card_slot=build_mobile_card_slot(
+                title_expr="props.row.name",
+                badge_html='<q-badge color="blue-9">{{ props.row.type }}</q-badge>',
+                exclude_fields=("type",),
+            ),
+        )
     else:
         ui.label("No CQRS messages registered in container.").classes("hx-empty-label")
 
@@ -300,7 +287,7 @@ def _render_live_runner(
         ui.label("Dispatch PingDemoCommand across the middleware pipeline:").classes(
             "hx-subtext"
         )
-        with ui.row().classes("items-center gap-3 w-full"):
+        with ui.row().classes("items-center flex-wrap gap-3 w-full"):
             ping_input = ui.input(
                 label="Message Payload", value="Hello from Hexastack DevTools!"
             ).classes("flex-grow")
@@ -343,7 +330,7 @@ def _render_flag_row(
     from nicegui import ui
 
     with ui.row().classes(
-        "w-full items-center justify-between py-2 border-b border-slate-200 dark:border-slate-700"
+        "w-full items-center justify-between flex-wrap gap-2 py-2 border-b border-slate-200 dark:border-slate-700"
     ):
         with ui.column().classes("gap-1"):
             ui.label(flag_key).classes(
@@ -437,7 +424,7 @@ def _render_container_tab(container: ContainerPort) -> None:
     services.sort(key=lambda s: s["service"])
 
     if services:
-        ui.table(
+        create_responsive_table(
             columns=[
                 {
                     "name": "service",
@@ -460,8 +447,16 @@ def _render_container_tab(container: ContainerPort) -> None:
             ],
             rows=services,
             row_key="service",
+            secondary_columns=("resolver",),
             pagination={"rowsPerPage": 10},
-        ).classes("w-full")
+            classes="w-full",
+            props="wrap-cells",
+            mobile_card_slot=build_mobile_card_slot(
+                title_expr="props.row.service",
+                subtitle_expr="props.row.module",
+                exclude_fields=("service", "module"),
+            ),
+        )
     else:
         ui.label("No direct services found in container introspection.").classes(
             "hx-empty-label"
@@ -498,8 +493,10 @@ def _render_observability_tab(container: ContainerPort) -> None:
     )
 
     with ui.row().classes("w-full gap-4 flex-wrap mb-6"):
-        with ui.card().classes("hx-card flex-1 min-w-[280px] p-4"):
-            with ui.row().classes("items-center justify-between w-full mb-2"):
+        with ui.card().classes("hx-card flex-1 min-w-[240px] sm:min-w-[280px] p-4"):
+            with ui.row().classes(
+                "items-center justify-between flex-wrap gap-2 w-full mb-2"
+            ):
                 ui.label("Sentry Error Tracking").classes(
                     "text-base font-bold text-slate-900 dark:text-white"
                 )
@@ -528,7 +525,7 @@ def _render_observability_tab(container: ContainerPort) -> None:
                 "text-xs text-slate-500 font-mono mt-2"
             )
 
-        with ui.card().classes("hx-card flex-1 min-w-[280px] p-4"):
+        with ui.card().classes("hx-card flex-1 min-w-[240px] sm:min-w-[280px] p-4"):
             ui.label("Active Logging Engine").classes(
                 "text-base font-bold text-slate-900 dark:text-white mb-2"
             )
@@ -1007,7 +1004,7 @@ def _render_workflow_tab(container: ContainerPort) -> None:
                     "font-semibold text-slate-700 dark:text-slate-200"
                 )
 
-            with ui.row().classes("items-center gap-3"):
+            with ui.row().classes("items-center flex-wrap gap-3"):
                 wf_select = ui.select(
                     options=wf_names,
                     value=active_wf_name[0],
@@ -1070,7 +1067,7 @@ def _render_workflow_tab(container: ContainerPort) -> None:
             _update_view()
             log_output.push("🔄 [RESET] Visual highlights cleared.")
 
-        with ui.row().classes("gap-2 mt-2"):
+        with action_group_row("mt-2"):
             ui.button(
                 "Simulate Saga", on_click=_run_sim, icon="play_arrow", color="blue-9"
             ).classes("text-white font-medium shadow-sm").tooltip(
@@ -1097,6 +1094,7 @@ def _render_devtools_content(
     ui.add_head_html(
         '<link rel="stylesheet" type="text/css" href="/_hexastack/ui/static/devtools.css">'
     )
+    register_responsive_layout(static_prefix="/_hexastack/ui/static")
 
     with ui.header().classes("hx-header"):
         with ui.row().classes("hx-header-title"):
@@ -1112,7 +1110,7 @@ def _render_devtools_content(
         tab_observability = ui.tab("Observability", icon="monitor_heart")
         tab_topology = ui.tab("Resource Topology", icon="schema")
 
-    with ui.tab_panels(tabs, value=tab_cqrs).classes("w-full p-6"):
+    with ui.tab_panels(tabs, value=tab_cqrs).classes("w-full p-2 sm:p-6"):
         with ui.tab_panel(tab_cqrs):
             _render_cqrs_tab(container, pipeline=pipeline)
 
@@ -1160,12 +1158,9 @@ def mount_devtools_dashboard(
         and DI container services built entirely using the NiceGUI primitives.
     """
     check_nicegui_installed()
-    from nicegui import app as nicegui_app
     from nicegui import ui
 
-    static_dir = _resolve_static_dir()
-    if static_dir and static_dir.is_dir():
-        nicegui_app.add_static_files("/_hexastack/ui/static", str(static_dir))
+    mount_static_assets("/_hexastack/ui/static")
 
     mount_ui_app(app, title=title)
 

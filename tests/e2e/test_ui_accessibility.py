@@ -127,3 +127,123 @@ def test_devtools_ui_wcag_accessibility(devtools_server: str, page: Page) -> Non
     assert crit_count_wf == 0, (
         f"Accessibility violations on Workflows tab: {critical_violations_wf}"
     )
+
+
+def _assert_layout_geometry_invariants(
+    page: Page, view_name: str, viewport_width: int
+) -> None:
+    """Assert zero horizontal overflow, zero clipped controls, and WCAG 2.5.8 target size."""
+    report = page.evaluate(
+        """(vpWidth) => {
+            const scrollWidth = document.documentElement.scrollWidth;
+            const innerWidth = window.innerWidth;
+            const clipped = [];
+            const undersized = [];
+            const controls = document.querySelectorAll('button, [role="button"]');
+            for (const el of controls) {
+                if (el.getAttribute('aria-hidden') === 'true') continue;
+                const style = window.getComputedStyle(el);
+                if (style.display === 'none' || style.visibility === 'hidden') continue;
+                const r = el.getBoundingClientRect();
+                if (r.width === 0 || r.height === 0) continue;
+                if (r.left < -1 || r.right > vpWidth + 1) {
+                    clipped.push({
+                        label: (el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 40),
+                        left: r.left,
+                        right: r.right,
+                    });
+                }
+                if (r.width < 24 || r.height < 24) {
+                    undersized.push({
+                        label: (el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 40),
+                        width: r.width,
+                        height: r.height,
+                    });
+                }
+            }
+            return { scrollWidth, innerWidth, clipped, undersized };
+        }""",
+        viewport_width,
+    )
+    scroll_width = int(report["scrollWidth"])
+    inner_width = int(report["innerWidth"])
+    assert scroll_width <= inner_width, (
+        f"Horizontal page overflow on {view_name}: "
+        f"scrollWidth={scroll_width} > innerWidth={inner_width}"
+    )
+    assert report["clipped"] == [], (
+        f"Controls clipped outside {viewport_width}px on {view_name}: {report['clipped']}"
+    )
+    assert report["undersized"] == [], (
+        f"Interactive controls below 24x24px WCAG 2.5.8 target size on {view_name}: {report['undersized']}"
+    )
+
+
+def _assert_wcag_and_layout(page: Page, view_name: str, viewport_width: int) -> None:
+    """Run DOM layout geometry invariants and axe-core WCAG 2.1 AA audit."""
+    _assert_layout_geometry_invariants(page, view_name, viewport_width)
+    violations = run_axe_scan(page)
+    critical = [v for v in violations if v.get("impact") in ("critical", "serious")]
+    crit_count = len(critical)
+    assert crit_count == 0, f"Accessibility violations on {view_name}: {critical}"
+
+
+@pytest.mark.e2e
+@pytest.mark.parametrize(
+    "viewport",
+    [(390, 844), (667, 375), (768, 1024), (1280, 720)],
+    ids=[
+        "mobile-portrait",
+        "mobile-landscape-sm",
+        "tablet-md",
+        "laptop-lg",
+    ],
+)
+def test_devtools_ui_responsive_matrix(
+    devtools_server: str,
+    page: Page,
+    viewport: tuple[int, int],
+) -> None:
+    """Verify DevTools responsive layout, breakpoint rules, and WCAG 2.1 AA across 4 viewports.
+
+    Args:
+        devtools_server: Base URL to the running DevTools endpoint.
+        page: Playwright Page fixture.
+        viewport: ``(width, height)`` viewport tuple.
+    """
+    vp_width, vp_height = viewport
+    tag = f"{vp_width}x{vp_height}"
+    page.set_viewport_size({"width": vp_width, "height": vp_height})
+    page.goto(devtools_server)
+    expect(page.get_by_text("Hexastack DevTools")).to_be_visible()
+
+    if vp_width < 768:
+        expect(page.locator(".q-table__grid-content").first).to_be_visible()
+    else:
+        expect(page.get_by_role("columnheader", name="Class Name")).to_be_visible()
+
+    _assert_wcag_and_layout(page, f"{tag} CQRS Registry", vp_width)
+
+    for tab_label, heading_text in (
+        ("Feature Flags", "Active Feature Flags"),
+        ("DI Container", "Dependency Injection Services"),
+        ("Resource Topology", "Resource Interconnect Topology"),
+        ("Observability", "Telemetry & Observability"),
+        ("Workflows", "Workflow Orchestration & DAG Visualizer"),
+    ):
+        smart_click(page, page.get_by_text(tab_label))
+        page.wait_for_timeout(400)
+        expect(page.get_by_text(heading_text)).to_be_visible()
+        if tab_label == "DI Container":
+            if vp_width < 768:
+                expect(page.locator(".q-table__grid-content").last).to_be_visible()
+            elif vp_width < 1024:
+                expect(
+                    page.get_by_role("columnheader", name="Registered Port / Service")
+                ).to_be_visible()
+                expect(page.locator("th", has_text="Binding / Lifetime")).to_be_hidden()
+            else:
+                expect(
+                    page.get_by_role("columnheader", name="Binding / Lifetime")
+                ).to_be_visible()
+        _assert_wcag_and_layout(page, f"{tag} {tab_label}", vp_width)
