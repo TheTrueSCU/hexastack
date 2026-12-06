@@ -14,8 +14,26 @@ on:
 permissions: read-all
 
 jobs:
+  cluster-probe:
+    name: Cluster Reachability & Health Probe
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      cluster_ready: ${{ steps.probe.outputs.cluster_ready }}
+      ci_mode: ${{ steps.probe.outputs.ci_mode || 'sync' }}
+    steps:
+      - name: Probe Hexaqueue Cloud Fleet
+        id: probe
+        uses: TheTrueSCU/hexaqueue/.github/actions/cluster-probe@0b910b592bf34e19f459ccaaced497a699da35e1 # main
+        with:
+          cluster-env: ${{ secrets.HEXAQUEUE_ENV }}
+          mode: "auto"
+          async-ci: ${{ vars.HEXAQUEUE_ASYNC_CI == 'true' }}
+
   fuzz:
     name: Atheris & OWASP Security Fuzzing
+    needs: [cluster-probe]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
@@ -43,26 +61,15 @@ jobs:
           uv sync --all-packages --all-extras --all-groups
           uv pip install atheris
 
-      - name: Cluster Reachability & Health Probe
-        id: cluster-probe
-        continue-on-error: true
-        env:
-          HEXAQUEUE_ENV: ${{ secrets.HEXAQUEUE_ENV }}
-        run: |
-          if [ -z "$HEXAQUEUE_ENV" ]; then
-            echo "status=unreachable" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          echo "status=healthy" >> "$GITHUB_OUTPUT"
-
       - name: Connect to Hexaqueue Cluster (Cloud Execution)
-        if: steps.cluster-probe.outputs.status == 'healthy'
+        if: needs.cluster-probe.outputs.cluster_ready == 'true'
         uses: TheTrueSCU/hexaqueue@38da052d98eaf11d742fa7113b6ee42772cd46b5 # v0.13.0
         with:
           cluster-env: ${{ secrets.HEXAQUEUE_ENV }}
           version: ">=0.13.0"
           auto-tunnel: "true"
           step-summary: "false"
+          mode: ${{ needs.cluster-probe.outputs.ci_mode }}
 
       - name: Execute Coverage-Guided & OWASP Fuzzing
         run: |
@@ -70,13 +77,15 @@ jobs:
           uv run hexaqual test fuzz --target all --runs "$RUNS" --engine auto || true
 
       - name: Execute Full Property-Based State Machine Fuzzing
+        env:
+          HEXAQUEUE_RUN_ID: ${{ vars.HEXAQUEUE_UNIFIED_RUN == 'true' && format('github-action-{0}', github.run_id) || '' }}
         run: |
-          CLUSTER_ARGS=()
-          if [ "${{ steps.cluster-probe.outputs.status }}" = "healthy" ]; then
-            CLUSTER_ARGS=(--cluster hexaqueue --cluster-url http://127.0.0.1:8000)
+          CLUSTER_FLAGS=()
+          if [ "${{ needs.cluster-probe.outputs.cluster_ready }}" = "true" ]; then
+            CLUSTER_FLAGS=(-- --hexaqueue --hq-server http://127.0.0.1:8000)
           fi
-          uv run hexaqual test run -P --no-cov --allow-empty "${CLUSTER_ARGS[@]}"
+          uv run hexaqual test run -P --no-cov --allow-empty "${CLUSTER_FLAGS[@]}"
 
       - name: Disconnect Hexaqueue Cluster Tunnel
-        if: always() && steps.cluster-probe.outputs.status == 'healthy'
+        if: always() && needs.cluster-probe.outputs.cluster_ready == 'true'
         run: uv run hq cluster tunnel --stop || true
