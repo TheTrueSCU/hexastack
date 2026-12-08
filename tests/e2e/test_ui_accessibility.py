@@ -9,12 +9,14 @@ Notes/Architectural Intent:
 from __future__ import annotations
 
 import json
+from collections.abc import Generator
 from typing import Any
 
 import pytest
 from playwright.sync_api import Page, expect
 
 from hexastack_fastapi.testing.cursor import smart_click
+from hexastack_fastapi.testing.server import EphemeralServer
 
 AXE_CORE_CDN_URL = "https://cdnjs.cloudflare.com/ajax/libs/axe-core/4.10.2/axe.min.js"
 
@@ -247,3 +249,57 @@ def test_devtools_ui_responsive_matrix(
                     page.get_by_role("columnheader", name="Binding / Lifetime")
                 ).to_be_visible()
         _assert_wcag_and_layout(page, f"{tag} {tab_label}", vp_width)
+
+
+PWA_E2E_APP_CODE = """
+import uvicorn
+from fastapi import FastAPI
+from nicegui import ui
+
+from hexastack_ui.adapters.nicegui.page import mount_ui_app
+from hexastack_ui.adapters.nicegui.pwa import mount_pwa_assets, render_pwa_head_tags
+
+app = FastAPI()
+mount_pwa_assets(app, name="Hexastack PWA E2E", start_url="/pwa-e2e", scope="/")
+mount_ui_app(app, title="Hexastack PWA E2E")
+
+
+@ui.page("/pwa-e2e")
+def pwa_page() -> None:
+    render_pwa_head_tags(manifest_path="/manifest.webmanifest", sw_path="/sw.js", scope="/")
+    ui.label("PWA Ready")
+
+
+uvicorn.run(app, host="127.0.0.1", port={port}, log_level="warning")
+"""
+
+
+@pytest.fixture(scope="module")
+def pwa_server() -> Generator[str]:
+    """Spawn an ephemeral FastAPI + NiceGUI server with opt-in PWA assets."""
+    server = EphemeralServer(app_factory_code=PWA_E2E_APP_CODE)
+    url = server.start(ready_path="/pwa-e2e", timeout=30.0)
+    yield url
+    server.stop()
+
+
+@pytest.mark.e2e
+def test_pwa_manifest_and_service_worker_registration(
+    pwa_server: str, page: Page
+) -> None:
+    """Verify manifest.webmanifest, sw.js HTTP 200, and service worker activation."""
+    manifest_resp = page.request.get(f"{pwa_server}/manifest.webmanifest")
+    assert manifest_resp.status == 200
+    assert "application/manifest+json" in manifest_resp.headers.get("content-type", "")
+    assert manifest_resp.json()["name"] == "Hexastack PWA E2E"
+
+    sw_resp = page.request.get(f"{pwa_server}/sw.js")
+    assert sw_resp.status == 200
+    assert "javascript" in sw_resp.headers.get("content-type", "")
+
+    page.goto(f"{pwa_server}/pwa-e2e")
+    expect(page.get_by_text("PWA Ready")).to_be_visible()
+    sw_active = page.evaluate(
+        "async () => { const reg = await navigator.serviceWorker.ready; return Boolean(reg && reg.active); }"
+    )
+    assert sw_active is True
