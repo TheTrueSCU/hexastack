@@ -20,7 +20,7 @@ jobs:
     steps:
       - name: Probe Hexaqueue Cloud Fleet
         id: probe
-        uses: TheTrueSCU/hexaqueue@a4a37e0314e9a0694696f172f7355484a67a94e2 # main
+        uses: TheTrueSCU/hexaqueue@466168e72299888cacdc2c64a91fe8494dabec0b # main
         with:
           role: "probe"
           cluster-env: ${{ secrets.HEXAQUEUE_ENV }}
@@ -83,7 +83,7 @@ jobs:
 
       - name: Connect to Hexaqueue Cluster (Cloud Execution)
         if: needs.cluster-probe.outputs.cluster_ready == 'true'
-        uses: TheTrueSCU/hexaqueue@a4a37e0314e9a0694696f172f7355484a67a94e2 # main
+        uses: TheTrueSCU/hexaqueue@466168e72299888cacdc2c64a91fe8494dabec0b # main
         with:
           cluster-env: ${{ secrets.HEXAQUEUE_ENV }}
           version: ">=0.13.0"
