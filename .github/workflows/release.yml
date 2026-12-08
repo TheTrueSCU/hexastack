@@ -69,7 +69,7 @@ jobs:
           fetch-depth: 0
 
       - name: Install uv
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
       - name: Visualize Pipeline DAG & Critical Path via Hexaflow
         if: always()
@@ -80,7 +80,7 @@ jobs:
         run: cargo install jscpd --locked
 
       - name: Run Quality Gate via Hexaqual
-        uses: TheTrueSCU/hexaqual@b730a8c6e7e2e9a781f6581760756a290aa372e5 # v0.13.1
+        uses: TheTrueSCU/hexaqual@fbaf899b296b526cf14a87486be726f1da5cf744 # v0.14.1
         with:
           sync-args: "--all-packages --all-extras --all-groups"
 
@@ -100,7 +100,7 @@ jobs:
           fetch-depth: 0
 
       - name: Install uv
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
 
@@ -137,7 +137,7 @@ jobs:
           ref: ${{ github.event_name == 'workflow_dispatch' && github.sha || needs.release.outputs.tag }}
 
       - name: Install uv
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
 
@@ -186,7 +186,7 @@ jobs:
           persist-credentials: false
 
       - name: Install uv
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
 
@@ -219,7 +219,7 @@ jobs:
           sbom-path: 'hexastack-${{ needs.release.outputs.version }}-sbom.spdx.json'
 
       - name: Attach SBOMs to GitHub Release
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           tag_name: ${{ needs.release.outputs.tag }}
           target_commitish: ${{ github.sha }}
@@ -257,7 +257,7 @@ jobs:
 
       - name: Install uv
         if: steps.check-token.outputs.enabled == 'true'
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
 
