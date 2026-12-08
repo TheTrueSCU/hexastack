@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## v0.14.0 (2026-12-07)
+
+### Features
+- **Responsive NiceGUI Primitives & DevTools Audit (`hexastack-ui`)**: Add shared `create_responsive_table`, `mark_secondary_columns`, `build_mobile_card_slot`, `toolbar_row`, `action_group_row`, `render_kv_strip`, `configure_responsive_drawer`, `mount_static_assets`, `register_responsive_layout`, and `responsive_layout.js`, audit `devtools.py` / `devtools.css` for mobile wrapping and `wrap-cells`, and add a 4-breakpoint Playwright + `axe-core` WCAG 2.1 AA / WCAG 2.5.8 E2E matrix (`#311` / `#315`).
+- **Opt-In Installable PWA Helper (`hexastack-ui`)**: Add `build_web_manifest`, `mount_pwa_assets`, `render_pwa_head_tags`, and network-only pass-through `static/sw.js` (`#312` / `#315`).
+
+### Tooling & Packaging
+- **CI**: Pass `--cov=packages --cov-fail-under=0` on `-A -U` pull-request runs (`#315`), and adopt unified `node24` `hexaqueue@a4a37e0` action + async `fuzz.yml` / `mutation_scheduled.yml` (`#307`, `#308`).
+- **Packaging**: Lockstep bump across all 18 workspace packages to `0.14.0`.
+
 ## v0.13.2 (2026-12-04)
 
 ### Bug Fixes
