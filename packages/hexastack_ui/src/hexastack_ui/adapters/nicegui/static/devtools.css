@@ -13,8 +13,10 @@
 
 .hx-header {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	justify-content: space-between;
+	gap: 0.5rem;
 	background-color: var(--hx-dark-bg);
 	color: #ffffff;
 	padding: 0.75rem 1.5rem;
@@ -82,4 +84,30 @@
 
 .body--dark .hx-empty-label {
 	color: #94a3b8;
+}
+
+.hq-responsive-table {
+	max-width: 100%;
+}
+
+.hq-responsive-table .q-table {
+	table-layout: fixed;
+	width: 100%;
+}
+
+.hq-responsive-table .q-table__bottom {
+	flex-wrap: wrap;
+	gap: 0.25rem;
+	max-width: 100%;
+}
+
+.hq-responsive-table .q-table__grid-content {
+	max-width: 100%;
+}
+
+.hq-responsive-table td,
+.hq-responsive-table th {
+	white-space: normal !important;
+	word-break: break-word;
+	overflow-wrap: anywhere;
 }

@@ -44,11 +44,11 @@ from hexastack_ui.adapters.nicegui.devtools import (
     _render_workflow_mermaid,
     _render_workflow_tab,
     _resolve_available_workflows,
-    _resolve_static_dir,
     _run_sync_safe,
     generate_topology_mermaid,
     mount_devtools_dashboard,
 )
+from hexastack_ui.adapters.nicegui.page import resolve_static_dir
 
 
 def test_mount_devtools_dashboard():
@@ -367,6 +367,8 @@ def test_render_table_structures_and_schemas(monkeypatch):
             "label": "Binding / Lifetime",
             "field": "resolver",
             "sortable": True,
+            "classes": "max-lg:hidden",
+            "headerClasses": "max-lg:hidden",
         }
         assert container_table["row_key"] == "service"
         assert any(r["service"] == "CommandRegistry" for r in container_table["rows"])
@@ -805,8 +807,8 @@ async def test_devtools_with_execution_pipeline_port():
 
 
 def test_resolve_static_dir_and_sentry_env(monkeypatch: pytest.MonkeyPatch):
-    """Verify _resolve_static_dir and sentry environment fallback logic."""
-    static_dir = _resolve_static_dir()
+    """Verify resolve_static_dir and sentry environment fallback logic."""
+    static_dir = resolve_static_dir()
     assert static_dir is None or static_dir.is_dir()
 
     monkeypatch.setenv(
@@ -922,10 +924,10 @@ async def test_simulation_branches_and_sync_safe(monkeypatch: pytest.MonkeyPatch
     result = _run_sync_safe(simple_sync_add, 10, 20)
     assert result == 30
 
-    # 4. _resolve_static_dir fallback on exception
+    # 4. resolve_static_dir fallback on exception
     monkeypatch.setattr(
         "importlib.resources.files",
         MagicMock(side_effect=ModuleNotFoundError("package not found")),
     )
-    fallback_dir = _resolve_static_dir()
+    fallback_dir = resolve_static_dir()
     assert fallback_dir is None or fallback_dir.is_dir()
