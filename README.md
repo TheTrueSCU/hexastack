@@ -547,3 +547,7 @@ mindmap
 | **`inline-snapshot`** | JSON & SDL contract locks | Instant, immutable golden-master contract assertions. |
 | **`faker`** | Synthetic test data generation | Eliminates hardcoded magic strings and fragile test coupling. |
 | **`atheris`** | Coverage-guided binary fuzzing | Verifies 100% ReDoS immunity in PII sanitizers and regex engines. |
+
+---
+
+*Disambiguation: `TheTrueSCU/hexastack` (Apache-2.0) is an independent Python framework and is not affiliated with or endorsed by the [Hexastack](https://github.com/Hexastack) organization (`hexastack.com`, creators of Hexabot).*
