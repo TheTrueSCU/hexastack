@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## v0.14.1 (2026-12-14)
+
+### Features
+- **Configurable PWA Offline/Unreachable Fallback (`hexastack-ui`)**: Add configurable offline/unreachable fallback screen in `hexastack_ui` PWA service worker (`sw_offline.js`, `offline_fallback.js`, `pwa.py`, `#316` / `#327`).
+
+### Security & Tooling
+- **Dependencies**: Replace transitive `orjson==3.13.0` (`PYSEC-2026-4403..4406`) with Trail of Bits' patched `meteorjson[orjson]>=3.13.0,<4` compatibility shim and `exclude-dependencies = ["orjson"]` (`#327`).
+- **CI**: Grant `permissions: { contents: read, id-token: write }` on cluster-connected jobs for Hexaqueue GitHub OIDC attribution (`#327`), and bump `TheTrueSCU/hexaqueue` action (`#314`).
+- **Packaging**: Lockstep bump across all 18 workspace packages to `0.14.1`.
+
 ## v0.14.0 (2026-12-07)
 
 ### Features
