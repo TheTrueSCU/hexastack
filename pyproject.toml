@@ -4,12 +4,14 @@ version = "0.14.0"
 requires-python = ">=3.12"
 dependencies = [
     "hexastack[all]",
+    "meteorjson[orjson]>=3.13.0,<4",
     "oauthlib>=4.0.1",
     "openfeature-provider-flagd>=0.5.2",
 ]
 
 [tool.uv]
 package = false
+exclude-dependencies = ["orjson"]
 override-dependencies = [
     "mako>=1.4.2",
     "multidict>=6.9.1,<7.0.0",
