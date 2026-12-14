@@ -96,3 +96,89 @@ def test_load_sw_source_falls_back_when_static_dir_missing(monkeypatch: Any) -> 
     source = pwa_mod._load_sw_source()
     assert "skipWaiting" in source
     assert "fetch(event.request)" in source
+
+
+def test_mount_pwa_assets_with_offline_fallback_and_gateway_statuses() -> None:
+    """Verify opt-in offline_path mounts fallback HTML and renders sw_offline.js."""
+    app = FastAPI()
+    pwa_mod.mount_pwa_assets(
+        app,
+        name="Hexaqueue Console",
+        short_name="Hexaqueue",
+        scope="/dashboard/",
+        start_url="/dashboard/ui",
+        icon_url="/dashboard/static/logo.png",
+        offline_path="/dashboard/offline.html",
+        offline_title="Dashboard unreachable",
+        offline_message="Check <Tailscale> & retry.",
+        offline_retry_label="Retry now",
+        offline_auto_retry_seconds=20,
+    )
+
+    client = TestClient(app)
+    offline_res = client.get("/dashboard/offline.html")
+    assert offline_res.status_code == 200
+    assert offline_res.headers["content-type"].startswith("text/html")
+    assert offline_res.headers["cache-control"] == "no-cache"
+    html_body = offline_res.text
+    assert '<html lang="en">' in html_body
+    assert "Hexaqueue — Dashboard unreachable" in html_body
+    assert "Check &lt;Tailscale&gt; &amp; retry." in html_body
+    assert 'data-interval-ms="20000"' in html_body
+    assert 'role="status" aria-live="polite"' in html_body
+    assert 'id="retry-btn"' in html_body
+    assert "checkReachability" in html_body
+
+    sw_res = client.get("/sw.js")
+    assert sw_res.status_code == 200
+    sw_text = sw_res.text
+    assert 'const OFFLINE_URL = "/dashboard/offline.html";' in sw_text
+    assert "hexastack-offline-" in sw_text
+    assert "new Set([502, 503, 504])" in sw_text
+    assert 'event.request.mode !== "navigate"' in sw_text
+    assert "/_nicegui_ws" in sw_text
+    assert "/events" in sw_text
+    assert "/health" in sw_text
+
+
+def test_mount_pwa_assets_offline_custom_html_and_no_gateway_fallback() -> None:
+    """Verify offline_html override and offline_gateway_error_fallback=False."""
+    app = FastAPI()
+    custom_html = "<!DOCTYPE html><html><body><h1>Custom Offline</h1></body></html>"
+    pwa_mod.mount_pwa_assets(
+        app,
+        name="Custom App",
+        offline_path="/offline.html",
+        offline_html=custom_html,
+        offline_gateway_error_fallback=False,
+        offline_cache_name="custom-offline-v1",
+    )
+
+    client = TestClient(app)
+    offline_res = client.get("/offline.html")
+    assert offline_res.status_code == 200
+    assert offline_res.text == custom_html
+
+    sw_res = client.get("/sw.js")
+    assert sw_res.status_code == 200
+    assert 'const CACHE_NAME = "custom-offline-v1";' in sw_res.text
+    assert "new Set([])" in sw_res.text
+
+
+def test_render_offline_fallback_html_disables_auto_retry_and_missing_static(
+    monkeypatch: Any,
+) -> None:
+    """Verify disabling auto-retry and fallback when static dir is unavailable."""
+    html_no_poll = pwa_mod.render_offline_fallback_html(auto_retry_seconds=None)
+    assert 'data-interval-ms="0"' in html_no_poll
+    assert "Automatic check every" not in html_no_poll
+
+    monkeypatch.setattr(pwa_mod, "resolve_static_dir", lambda: None)
+    assert pwa_mod._load_static_text("offline_fallback.js") == ""
+    fallback_sw = pwa_mod._render_offline_sw_source(
+        offline_path="/offline.html",
+        cache_name="test-cache",
+        gateway_error_fallback=True,
+    )
+    assert "skipWaiting" in fallback_sw
+    assert "fetch(event.request)" in fallback_sw
