@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## v0.14.2 (2026-12-15)
+
+### Features
+- **Reusable Playwright E2E Helpers (`hexastack-ui`)**: Add `hexastack_ui.adapters.e2e` (`AXE_CORE_CDN_URL`, `run_axe_scan`, `wait_for_ui_settle`, `wait_for_responsive_grid_mode`, `assert_layout_geometry_invariants`, `assert_wcag_and_layout`) with post-settle responsive grid verification and 1:1 unit tests.
+
+### Tooling & Packaging
+- **Linting**: Enable Ruff `RUF013` (implicit `Optional`) and remove duplicate `hexastack-reanchoring.md` rule.
+- **Packaging**: Lockstep bump across all 18 workspace packages to `0.14.2`.
+
 ## v0.14.1 (2026-12-14)
 
 ### Features
