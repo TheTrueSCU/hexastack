@@ -175,6 +175,7 @@ select = [
     "PTH",  # flake8-use-pathlib
     "RET",  # flake8-return (missing return statements, dead fallthroughs)
     "RSE",  # flake8-raise (unnecessary raise parens)
+    "RUF013", # implicit Optional
     "S",    # flake8-bandit (Security-specific SAST linting)
     "SIM",  # flake8-simplify (redundant comparisons, unnecessary nested blocks)
     "T20",  # flake8-print
