@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## v0.14.4 (2026-12-17)
+
+### Features & Security
+- **GitHub Actions OIDC Support (`hexastack-auth`, `#322`)**: Added `GitHubActionsOidcAdapter` (extending `JwksOidcSecurityAdapter`), `GitHubActionsOidcClaims`, and async `fetch_github_actions_oidc_token` with fail-closed repository allowlisting and negative-control tests.
+- **Supply-Chain & Tooling (`#333`, `#332`)**: Added 7-day `uv` & Dependabot cooldowns with internal `hexa*` exemptions and bumped `hexaqual>=0.14.5`.
+
+### Packaging
+- Lockstep bump across all 18 workspace packages to `0.14.4`.
+
 ## v0.14.3 (2026-12-16)
 
 ### Refactored & Logging
