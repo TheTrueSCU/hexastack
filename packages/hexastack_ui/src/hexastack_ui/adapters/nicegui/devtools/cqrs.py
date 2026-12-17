@@ -7,6 +7,7 @@ Notes/Architectural Intent:
 
 from __future__ import annotations
 
+import contextlib
 from typing import Any
 
 from hexastack_core.ports.container import ContainerPort
@@ -49,18 +50,14 @@ def _extract_cqrs_from_pipeline(
     """Extract registered commands and queries from an ExecutionPipelinePort."""
     cmds: dict[str, Any] = {}
     qrys: dict[str, Any] = {}
-    try:
+    with contextlib.suppress(Exception):
         res_cmds = pipeline.get_registered_commands()
         if isinstance(res_cmds, dict):
             cmds = res_cmds
-    except Exception:
-        pass
-    try:
+    with contextlib.suppress(Exception):
         res_qrys = pipeline.get_registered_queries()
         if isinstance(res_qrys, dict):
             qrys = res_qrys
-    except Exception:
-        pass
     return cmds, qrys
 
 
@@ -73,17 +70,13 @@ def _extract_cqrs_from_container(
     for reg_cls in getattr(container, "_map", {}):
         cls_name = getattr(reg_cls, "__name__", "")
         if cls_name == "CommandRegistry" and reg_cls in container:
-            try:
+            with contextlib.suppress(Exception):
                 creg = container.resolve(reg_cls)
                 cmds = getattr(creg, "all", {})
-            except Exception:
-                pass
         elif cls_name == "QueryRegistry" and reg_cls in container:
-            try:
+            with contextlib.suppress(Exception):
                 qreg = container.resolve(reg_cls)
                 qrys = getattr(qreg, "all", {})
-            except Exception:
-                pass
     return cmds, qrys
 
 

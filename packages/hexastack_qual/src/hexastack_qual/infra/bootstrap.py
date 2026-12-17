@@ -32,8 +32,6 @@ if TYPE_CHECKING:
     from hexastack_core.infra.bootstrap import BootstrapContext
     from hexastack_core.infra.registries.config import ConfigRegistry
 
-_SENTINEL = object()
-
 
 class QualBootstrapper(BootstrapperPort):
     """Bootstrap extension configuring quality and governance runtime.

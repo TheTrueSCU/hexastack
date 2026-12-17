@@ -8,6 +8,7 @@ Notes/Architectural Intent:
 
 from __future__ import annotations
 
+import contextlib
 from typing import Any
 
 from hexastack_core.adapters.logging.standard import StandardLogger
@@ -37,13 +38,11 @@ def get_logger(
     if logger is not None:
         return logger
     if container is not None:
-        try:
+        with contextlib.suppress(Exception):
             if LoggingPort in container:
                 resolved = container.resolve(LoggingPort)
                 if isinstance(resolved, LoggingPort):
                     return resolved
-        except Exception:
-            pass
     return StandardLogger(name)
 
 
