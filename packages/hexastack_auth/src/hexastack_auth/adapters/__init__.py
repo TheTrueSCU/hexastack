@@ -1,3 +1,8 @@
+from hexastack_auth.adapters.github_oidc import (
+    GitHubActionsOidcAdapter,
+    GitHubActionsOidcClaims,
+    fetch_github_actions_oidc_token,
+)
 from hexastack_auth.adapters.grpc import AuthServerInterceptor
 from hexastack_auth.adapters.handlers import UserLifecycleHandlers
 from hexastack_auth.adapters.in_memory import (
@@ -43,7 +48,10 @@ __all__ = [
     "BcryptPasswordHasher",
     "discover_oidc_configuration",
     "discover_oidc_configuration_async",
+    "fetch_github_actions_oidc_token",
     "GenericOidcProvider",
+    "GitHubActionsOidcAdapter",
+    "GitHubActionsOidcClaims",
     "GitHubOAuthProvider",
     "GitHubWebhookVerifier",
     "GoogleOAuthProvider",
