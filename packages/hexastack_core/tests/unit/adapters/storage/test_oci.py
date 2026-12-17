@@ -259,19 +259,16 @@ def test_oci_storage_adapter_error_handling() -> None:
         storage_mock.put("err.dat", invalid_data)
 
 
-def test_oci_init_kwargs(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_oci_init_kwargs(
+    monkeypatch: pytest.MonkeyPatch,
+    fake_oci_mod_factory: Any,
+) -> None:
     """Verify OciStorageAdapter client initialization with config and signer."""
     captured: dict[str, Any] = {}
-
-    class FakeOciMod:
-        class object_storage:
-            class ObjectStorageClient:
-                def __init__(self, config: dict[str, Any], signer: Any = None) -> None:
-                    captured["config"] = config
-                    captured["signer"] = signer
+    fake_oci_mod = fake_oci_mod_factory(captured)
 
     monkeypatch.setattr(
-        oci_adapter, "require_dependency", lambda *args, **kwargs: FakeOciMod
+        oci_adapter, "require_dependency", lambda *args, **kwargs: fake_oci_mod
     )
     oci_adapter.OciStorageAdapter(
         bucket_name="my-bucket",

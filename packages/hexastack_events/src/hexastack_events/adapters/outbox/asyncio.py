@@ -1,7 +1,7 @@
 import asyncio
-import logging
 from typing import Any, cast
 
+from hexastack_core.adapters.logging import get_logger
 from hexastack_core.ports.lock import AsyncLockPort, LockPort
 from hexastack_core.ports.logging import LoggingPort
 from hexastack_cqrs.ports.buses import EventBusPort
@@ -11,8 +11,6 @@ from hexastack_events.ports.outbox import (
     OutboxRelayPort,
     OutboxStoragePort,
 )
-
-_fallback_logger = logging.getLogger("hexastack.events.outbox.asyncio")
 
 
 class AsyncioOutboxRelay(OutboxRelayPort):
@@ -41,30 +39,21 @@ class AsyncioOutboxRelay(OutboxRelayPort):
         self._poll_interval = poll_interval_seconds
         self._batch_size = batch_size
         self._lock = lock
-        self._logger = logger
+        self._logger = get_logger("hexastack.events.outbox.asyncio", logger=logger)
         self._task: asyncio.Task[Any] | None = None
         self._running: bool = False
 
     def _log_debug(self, message: str) -> None:
-        """Emit debug message to LoggingPort or fallback logger."""
-        if self._logger is not None:
-            self._logger.debug(message)
-        else:
-            _fallback_logger.debug(message)
+        """Emit debug message to LoggingPort."""
+        self._logger.debug(message)
 
     def _log_error(self, message: str) -> None:
-        """Emit error message to LoggingPort or fallback logger."""
-        if self._logger is not None:
-            self._logger.error(message)
-        else:
-            _fallback_logger.error(message)
+        """Emit error message to LoggingPort."""
+        self._logger.error(message)
 
     def _log_warning(self, message: str) -> None:
-        """Emit warning message to LoggingPort or fallback logger."""
-        if self._logger is not None:
-            self._logger.warning(message)
-        else:
-            _fallback_logger.warning(message)
+        """Emit warning message to LoggingPort."""
+        self._logger.warning(message)
 
     async def _poll_loop(self) -> None:
         """Internal asynchronous polling loop."""

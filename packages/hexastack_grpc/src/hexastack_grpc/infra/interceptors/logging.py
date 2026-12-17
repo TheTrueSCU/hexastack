@@ -1,13 +1,13 @@
-import logging
 import time
 from collections.abc import Callable
 from typing import Any
 
 import grpc
 
+from hexastack_core.adapters.logging import get_logger
 from hexastack_grpc.infra.interceptors.generic import GenericServerInterceptor
 
-logger = logging.getLogger("hexastack.grpc")
+logger = get_logger("hexastack.grpc")
 
 
 class LoggingServerInterceptor(GenericServerInterceptor):
@@ -27,13 +27,13 @@ class LoggingServerInterceptor(GenericServerInterceptor):
     ) -> Any:
         """Log the RPC call start, completion, and any errors."""
         method = handler_call_details.method
-        logger.info("Handling gRPC call: %s", method)
+        logger.info(f"Handling gRPC call: {method}")
         try:
             res = unary_fn(request, context)
-            logger.info("Completed gRPC call: %s", method)
+            logger.info(f"Completed gRPC call: {method}")
             return res
         except Exception as e:
-            logger.error("Failed gRPC call %s: %s", method, e)
+            logger.error(f"Failed gRPC call {method}: {e}", exc=e)
             raise
 
 
@@ -54,7 +54,7 @@ class TimingServerInterceptor(GenericServerInterceptor):
             return unary_fn(request, context)
         finally:
             duration_ms = (time.perf_counter() - start) * 1000
-            logger.debug("RPC %s executed in %.2fms", method, duration_ms)
+            logger.debug(f"RPC {method} executed in {duration_ms:.2f}ms")
 
 
 __all__ = [

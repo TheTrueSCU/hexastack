@@ -8,7 +8,6 @@ Notes/Architectural Intent:
 from __future__ import annotations
 
 import json
-import logging
 import shutil
 import subprocess
 from pathlib import Path
@@ -37,6 +36,7 @@ from hexaqual.infra.openssf import (
     verify_openssf_compliance,
 )
 
+from hexastack_core.adapters.logging import get_logger
 from hexastack_core.ports.logging import LoggingPort
 from hexastack_qual.domain.models import (
     ComplexityMetric,
@@ -54,8 +54,6 @@ from hexastack_qual.ports.auditor import QualityAuditorPort
 from hexastack_qual.ports.diagnostics import PrDiagnosticPort
 from hexastack_qual.ports.mutator import MutationInspectorPort
 from hexastack_qual.ports.openssf import OpenSsfAuditorPort
-
-_fallback_logger = logging.getLogger(__name__)
 
 
 class HexaqualRunnerAdapter(
@@ -82,14 +80,11 @@ class HexaqualRunnerAdapter(
         """
         self._repo_root = repo_root or get_repo_root()
         self._workspace = LocalWorkspaceAdapter()
-        self._logger = logger
+        self._logger = get_logger(__name__, logger=logger)
 
     def _log_debug(self, message: str) -> None:
-        """Emit debug message to LoggingPort or fallback logger."""
-        if self._logger is not None:
-            self._logger.debug(message)
-        else:
-            _fallback_logger.debug(message)
+        """Emit debug message to LoggingPort."""
+        self._logger.debug(message)
 
     def audit_complexity(
         self,

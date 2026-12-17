@@ -31,6 +31,7 @@ from hexastack_core.adapters.logging import (
     InMemoryLogger,
     LogEntry,
     StandardLogger,
+    get_logger,
 )
 from hexastack_core.adapters.metrics import (
     InMemoryMetricsAdapter,
@@ -64,6 +65,7 @@ __all__ = [
     "AsyncInMemoryUnitOfWork",
     "AsyncSingleProcessLeaderElection",
     "FrozenClock",
+    "get_logger",
     "HashidsAdapter",
     "InMemoryCache",
     "InMemoryCircuitBreaker",

@@ -1,6 +1,5 @@
 import inspect
 import json
-import logging
 import platform
 import sys
 from collections.abc import Callable
@@ -9,6 +8,7 @@ from typing import Any
 from mcp.server.fastmcp import FastMCP as McpServer
 from mcp.server.transport_security import TransportSecuritySettings
 
+from hexastack_core.adapters.logging import get_logger
 from hexastack_core.domain.command import Command
 from hexastack_core.ports.container import ContainerPort
 from hexastack_core.utils.inspection import inspect_model_parameters
@@ -28,7 +28,7 @@ from hexastack_mcp.domain.metadata import (
 )
 from hexastack_mcp.infra.config import HexastackMcpConfig
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class McpServerRegistry:
@@ -98,8 +98,9 @@ class McpServerRegistry:
                     f"Validation failed for MCP tool '{target_cls.__name__}': {exc}"
                 ) from exc
             except Exception as exc:
-                logger.exception(
-                    "Internal failure executing MCP tool '%s'", target_cls.__name__
+                logger.error(
+                    f"Internal failure executing MCP tool '{target_cls.__name__}'",
+                    exc=exc,
                 )
                 raise ToolExecutionError(
                     f"Internal error executing MCP tool '{target_cls.__name__}'. Please check server logs."
@@ -176,8 +177,7 @@ class McpServerRegistry:
         for tool_meta in self._tools:
             if server_read_only and not tool_meta.read_only:
                 logger.info(
-                    "Skipping tool '%s' because MCP server is operating in read-only mode.",
-                    tool_meta.name,
+                    f"Skipping tool '{tool_meta.name}' because MCP server is operating in read-only mode."
                 )
                 continue
 

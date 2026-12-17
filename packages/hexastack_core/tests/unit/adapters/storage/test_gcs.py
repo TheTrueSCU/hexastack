@@ -194,20 +194,16 @@ def test_gcs_storage_adapter_error_handling() -> None:
         storage_mock.put("err.dat", invalid_data)
 
 
-def test_gcs_init_kwargs(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_gcs_init_kwargs(
+    monkeypatch: pytest.MonkeyPatch,
+    fake_gcs_storage_factory: Any,
+) -> None:
     """Verify GcsStorageAdapter client initialization with project and credentials."""
     captured: dict[str, Any] = {}
-
-    class FakeStorageMod:
-        class Client:
-            def __init__(
-                self, project: str | None = None, credentials: Any = None
-            ) -> None:
-                captured["project"] = project
-                captured["credentials"] = credentials
+    fake_storage_mod = fake_gcs_storage_factory(captured)
 
     monkeypatch.setattr(
-        gcs_adapter, "require_dependency", lambda *args, **kwargs: FakeStorageMod
+        gcs_adapter, "require_dependency", lambda *args, **kwargs: fake_storage_mod
     )
     gcs_adapter.GcsStorageAdapter(
         bucket_name="my-bucket", project="my-project", credentials="my-credentials"

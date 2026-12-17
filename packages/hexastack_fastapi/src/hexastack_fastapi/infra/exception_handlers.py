@@ -1,4 +1,3 @@
-import logging
 import re
 import threading
 import time
@@ -9,13 +8,13 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from starlette.background import BackgroundTask
 
+from hexastack_core.adapters.logging import get_logger
 from hexastack_core.domain import HexastackError
 from hexastack_core.infra.registries.exception import ExceptionRegistry
 from hexastack_core.ports.logging import LoggingPort
 from hexastack_core.ports.notification import NotificationPort, NotificationPriority
 from hexastack_core.utils.context import get_correlation_id
 
-_fallback_logger = logging.getLogger(__name__)
 _SECRET_PATTERN = re.compile(
     r"(?i)\b(bearer\s+[a-z0-9._\-]+|(?:token|password|passwd|secret|api_key|apikey)\s*[=:]\s*[^\s,;]+)"
 )
@@ -58,22 +57,21 @@ def _infer_status_code(exc: HexastackError) -> int:
     return 400
 
 
-def _resolve_logger(app: FastAPI, explicit: LoggingPort | None) -> LoggingPort | None:
-    """Resolve LoggingPort from explicit argument or FastAPI application container.
+def _resolve_logger(app: FastAPI, explicit: LoggingPort | None) -> LoggingPort:
+    """Resolve LoggingPort from explicit argument, FastAPI container, or StandardLogger.
 
     Args:
         app: Target FastAPI application.
         explicit: Optional explicitly supplied LoggingPort instance.
 
     Returns:
-        Resolved LoggingPort or None.
+        Resolved LoggingPort instance.
     """
-    if explicit is not None:
-        return explicit
-    container = getattr(app.state, "container", None)
-    if container is not None and LoggingPort in container:
-        return container.resolve(LoggingPort)
-    return None
+    return get_logger(
+        __name__,
+        logger=explicit,
+        container=getattr(app.state, "container", None),
+    )
 
 
 def _forward_to_sentry(
@@ -100,12 +98,8 @@ def _forward_to_sentry(
                 scope.set_tag("correlation_id", correlation_id)
             sentry_sdk.capture_exception(exc)
     except Exception as sentry_exc:  # noqa: BLE001
-        if active_logger is not None:
-            active_logger.debug(f"Failed to forward exception to Sentry: {sentry_exc}")
-        else:
-            _fallback_logger.debug(
-                "Failed to forward exception to Sentry: %s", sentry_exc
-            )
+        active_logger = active_logger or get_logger(__name__)
+        active_logger.debug(f"Failed to forward exception to Sentry: {sentry_exc}")
 
 
 def _resolve_notification_port(
@@ -222,12 +216,8 @@ def _dispatch_5xx_alert(
             targets=targets,
         )
     except Exception as notify_exc:  # noqa: BLE001
-        if active_logger is not None:
-            active_logger.debug(f"Failed to dispatch 5xx notification: {notify_exc}")
-        else:
-            _fallback_logger.debug(
-                "Failed to dispatch 5xx notification: %s", notify_exc
-            )
+        active_logger = active_logger or get_logger(__name__)
+        active_logger.debug(f"Failed to dispatch 5xx notification: {notify_exc}")
 
 
 def _build_5xx_background_task(
@@ -356,10 +346,7 @@ def register_exception_handlers(
         """Handle unhandled server exceptions, push context to Sentry if available, and return 500."""
         correlation_id = get_correlation_id()
         active_logger = _resolve_logger(app, logger)
-        if active_logger is not None:
-            active_logger.error(f"Unhandled server exception: {exc}", exc=exc)
-        else:
-            _fallback_logger.error("Unhandled server exception: %s", exc, exc_info=exc)
+        active_logger.error(f"Unhandled server exception: {exc}", exc=exc)
         _forward_to_sentry(request, exc, correlation_id, active_logger)
         bg_task = _build_5xx_background_task(
             app=app,

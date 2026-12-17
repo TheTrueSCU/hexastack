@@ -25,11 +25,11 @@ import asyncio
 import contextlib
 import datetime
 import inspect
-import logging
 import threading
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
+from hexastack_core.adapters.logging import get_logger
 from hexastack_core.domain import Event
 from hexastack_events.domain.exceptions import (
     EventDeliveryError,
@@ -47,7 +47,7 @@ if TYPE_CHECKING:
 
 from hexastack_core.utils import require_dependency
 
-logger = logging.getLogger("hexastack.events.kafka")
+logger = get_logger("hexastack.events.kafka")
 
 
 def _require_kafka() -> Any:
@@ -196,7 +196,7 @@ class KafkaDistributedEventBus(DistributedEventBusPort):
             self._producer = aiokafka.AIOKafkaProducer(**producer_kwargs)
             await self._producer.start()
             self._is_connected = True
-            logger.info("Connected to Kafka brokers at %s", self._bootstrap_servers)
+            logger.info(f"Connected to Kafka brokers at {self._bootstrap_servers}")
         except Exception as exc:
             self._is_connected = False
             raise EventDeliveryError(
@@ -325,9 +325,7 @@ class KafkaDistributedEventBus(DistributedEventBusPort):
                 key=key_bytes,
                 headers=headers,
             )
-            logger.debug(
-                "Published CloudEvent %s to Kafka topic %s", envelope.id, topic
-            )
+            logger.debug(f"Published CloudEvent {envelope.id} to Kafka topic {topic}")
         except Exception as exc:
             raise EventDeliveryError(
                 f"Failed to publish event {envelope.id} to topic '{topic}': {exc}"
@@ -438,9 +436,8 @@ class KafkaDistributedEventBus(DistributedEventBusPort):
             return True
         except Exception as exc:
             logger.error(
-                "Failed to forward message to DLQ topic %s: %s",
-                dlq_topic,
-                exc,
+                f"Failed to forward message to DLQ topic {dlq_topic}: {exc}",
+                exc=exc,
             )
             return False
 
@@ -467,24 +464,18 @@ class KafkaDistributedEventBus(DistributedEventBusPort):
             except Exception as handler_exc:
                 retries += 1
                 logger.warning(
-                    "Handler failed on Kafka event %s (attempt %d/%d): %s",
-                    envelope.id,
-                    retries,
-                    self._max_retries,
-                    handler_exc,
+                    f"Handler failed on Kafka event {envelope.id} "
+                    f"(attempt {retries}/{self._max_retries}): {handler_exc}"
                 )
         dlq_sent = await self._send_dlq_message(dlq_topic, msg)
         if dlq_sent:
             logger.info(
-                "Forwarded exhausted event %s to DLQ topic %s",
-                envelope.id,
-                dlq_topic,
+                f"Forwarded exhausted event {envelope.id} to DLQ topic {dlq_topic}"
             )
             return True
         logger.error(
-            "Failed to forward exhausted event %s to DLQ topic %s; offset will not be committed",
-            envelope.id,
-            dlq_topic,
+            f"Failed to forward exhausted event {envelope.id} to DLQ topic {dlq_topic}; "
+            "offset will not be committed"
         )
         return False
 
@@ -505,9 +496,8 @@ class KafkaDistributedEventBus(DistributedEventBusPort):
             envelope = CloudEventEnvelope.model_validate(raw_data)
         except Exception as parse_exc:
             logger.error(
-                "Failed to parse CloudEvent from Kafka topic %s: %s",
-                topic,
-                parse_exc,
+                f"Failed to parse CloudEvent from Kafka topic {topic}: {parse_exc}",
+                exc=parse_exc,
             )
             return await self._send_dlq_message(dlq_topic, msg)
 
@@ -554,9 +544,9 @@ class KafkaDistributedEventBus(DistributedEventBusPort):
                         await consumer.commit()
                     else:
                         logger.error(
-                            "Failed to process message or route to DLQ for offset %s on topic %s; halting consumer to prevent skipping uncommitted messages",
-                            msg.offset,
-                            topic,
+                            f"Failed to process message or route to DLQ for offset "
+                            f"{msg.offset} on topic {topic}; halting consumer to prevent "
+                            "skipping uncommitted messages"
                         )
                         break
             except asyncio.CancelledError:
@@ -564,13 +554,14 @@ class KafkaDistributedEventBus(DistributedEventBusPort):
                 pass
             except Exception as loop_exc:
                 logger.error(
-                    "Kafka consumer loop error on topic %s: %s", topic, loop_exc
+                    f"Kafka consumer loop error on topic {topic}: {loop_exc}",
+                    exc=loop_exc,
                 )
 
         task = asyncio.create_task(_consume_loop())
         self._consumer_tasks.append(task)
         logger.info(
-            "Kafka consumer subscribed to topic %s in group %s", topic, self._group_id
+            f"Kafka consumer subscribed to topic {topic} in group {self._group_id}"
         )
 
 

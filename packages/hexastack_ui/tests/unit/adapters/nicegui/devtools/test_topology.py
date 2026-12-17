@@ -65,17 +65,12 @@ def test_generate_topology_mermaid_populated():
     cmd_bus._middleware = [TraceMiddleware(), MetricsMiddleware()]
     container.add_instance(cmd_bus, declared_class=CommandBusPort)
 
-    class FakeEventBusPort:
-        pass
-
-    class FakeFeatureFlagPort:
-        pass
-
-    class FakeOrderRepository:
-        pass
-
-    class FakeCachePort:
-        pass
+    from .conftest import (
+        FakeCachePort,
+        FakeEventBusPort,
+        FakeFeatureFlagPort,
+        FakeOrderRepository,
+    )
 
     container.add_instance(FakeEventBusPort(), declared_class=FakeEventBusPort)
     container.add_instance(FakeFeatureFlagPort(), declared_class=FakeFeatureFlagPort)
@@ -113,13 +108,9 @@ def test_generate_topology_mermaid_thresholds():
     assert "Commands (5 registered)" in mermaid_code
     assert "Queries (5 registered)" in mermaid_code
 
+    from .conftest import FakeDatabaseUnitOfWork, FakeEventBusAdapter
+
     empty_cqrs_container = Container()
-
-    class FakeEventBusAdapter:
-        pass
-
-    class FakeDatabaseUnitOfWork:
-        pass
 
     empty_cqrs_container.add_instance(
         FakeEventBusAdapter(), declared_class=FakeEventBusAdapter
