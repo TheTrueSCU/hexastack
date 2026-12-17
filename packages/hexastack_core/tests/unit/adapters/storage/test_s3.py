@@ -214,18 +214,16 @@ def test_s3_storage_adapter_error_handling() -> None:
         storage.put("invalid.dat", invalid_data)
 
 
-def test_s3_init_kwargs(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_s3_init_kwargs(
+    monkeypatch: pytest.MonkeyPatch,
+    fake_boto3_factory: Any,
+) -> None:
     """Verify S3StorageAdapter client initialization with credentials and custom endpoint."""
     captured_kwargs: dict[str, Any] = {}
-
-    class FakeBoto3:
-        @staticmethod
-        def client(service_name: str, **kwargs: Any) -> MockS3Client:
-            captured_kwargs.update(kwargs)
-            return MockS3Client()
+    fake_boto3 = fake_boto3_factory(captured_kwargs, MockS3Client)
 
     monkeypatch.setattr(
-        s3_adapter, "require_dependency", lambda *args, **kwargs: FakeBoto3
+        s3_adapter, "require_dependency", lambda *args, **kwargs: fake_boto3
     )
     s3_adapter.S3StorageAdapter(
         bucket_name="custom-bucket",

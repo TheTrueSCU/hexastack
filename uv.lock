@@ -2559,7 +2559,7 @@ wheels = [
 
 [[package]]
 name = "hexaflow"
-version = "0.5.3"
+version = "0.5.5"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pydantic", version = "2.13.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.15'" },
@@ -2568,14 +2568,14 @@ dependencies = [
     { name = "rich" },
     { name = "typer" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/4c/ef/9cb5e0dd1fdd388485f3034cc982670728dd18b66f276c4c0c00ac203d67/hexaflow-0.5.3.tar.gz", hash = "sha256:accb6611fefa0ecd903f4bff5c1545cd6480874b0224251e3f50e24eb14e9249", size = 7126539, upload-time = "2026-11-11T06:45:48.731Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/f6/1c/eda6054384f236d61ca84e3743603b0261ad0e352c653df5bac01e4d9fdd/hexaflow-0.5.5.tar.gz", hash = "sha256:69e347d8e4990cbd518a44c1eb80ad74258ecf0ca1d0f6131bf90c2c2afa9349", size = 7134477, upload-time = "2026-12-17T04:53:34.229Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/75/36/a872f58db35a2e88bb7de067440aa0bf6aadc8cc21c33755a3dcaf1334fd/hexaflow-0.5.3-py3-none-any.whl", hash = "sha256:b73a078759374573f2a774e9294559bb6a9bbeb3d9e9c978685d33560753b72d", size = 82476, upload-time = "2026-11-11T06:45:47.393Z" },
+    { url = "https://files.pythonhosted.org/packages/e7/33/bfac14e8d11c14a7dfe59fbd41a85f279b4eddf6a47e0a7b76e0039d0009/hexaflow-0.5.5-py3-none-any.whl", hash = "sha256:bacaf184c82352bae44157059edeee47658d8d0c8118f7ef92446a2d7462e717", size = 87472, upload-time = "2026-12-17T04:53:33.154Z" },
 ]
 
 [[package]]
 name = "hexaqual"
-version = "0.14.2"
+version = "0.14.4"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "complexipy" },
@@ -2594,9 +2594,9 @@ dependencies = [
     { name = "rich" },
     { name = "typer" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/d4/0d/bacf4c41d93e5c63e04b18acb545ab1efe01459e70cc7b236d7bce42fbac/hexaqual-0.14.2.tar.gz", hash = "sha256:b04eb4f0a3f0f9997ab313a205c66b93881ca67ef5fd2f721eca590f2e2cfdea", size = 6706672, upload-time = "2026-12-15T18:48:19.69Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a1/e8/37158bb7c005852b6543b84ce5cac3f752a7096301a33921d762d2f1d8ef/hexaqual-0.14.4.tar.gz", hash = "sha256:a77b3b5c7fe6dcf6b27d52efe5b8190f5350493da9357c3a756a6f4d05172ff4", size = 6717380, upload-time = "2026-12-17T02:31:51.361Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/48/c8/d1f77aedd232ea0d2d0ce26ed512967a2411086ed0d37ba7b928e365abe8/hexaqual-0.14.2-py3-none-any.whl", hash = "sha256:81d0f395bbf21151d0b78b6b9a6f23b2e7f86c1253917e2489e5cf508fc48e35", size = 373657, upload-time = "2026-12-15T18:48:18.203Z" },
+    { url = "https://files.pythonhosted.org/packages/36/60/e276580074f10f1ce6696a538c3398f07f2096324da79b3a6aef3049436c/hexaqual-0.14.4-py3-none-any.whl", hash = "sha256:d8bdd470d673d8915cd5675be8cc01d59c6ac5ac6dd2ac08a04fe9b6a6de1efe", size = 384439, upload-time = "2026-12-17T02:31:49.793Z" },
 ]
 
 [package.optional-dependencies]
@@ -2857,7 +2857,7 @@ wheels = [
 
 [[package]]
 name = "hexastack"
-version = "0.14.2"
+version = "0.14.3"
 source = { editable = "packages/hexastack" }
 dependencies = [
     { name = "hexastack-core" },
@@ -3227,7 +3227,7 @@ provides-extras = ["ai", "analytics", "argon2", "apprise", "async", "auth", "bcr
 
 [[package]]
 name = "hexastack-ai"
-version = "0.14.2"
+version = "0.14.3"
 source = { editable = "packages/hexastack_ai" }
 dependencies = [
     { name = "hexastack-core" },
@@ -3273,7 +3273,7 @@ provides-extras = ["mcp", "qdrant", "all"]
 
 [[package]]
 name = "hexastack-auth"
-version = "0.14.2"
+version = "0.14.3"
 source = { editable = "packages/hexastack_auth" }
 dependencies = [
     { name = "hexastack-core" },
@@ -3352,7 +3352,7 @@ provides-extras = ["argon2", "bcrypt", "fastapi", "grpc", "oidc", "opa", "openfg
 
 [[package]]
 name = "hexastack-cli"
-version = "0.14.2"
+version = "0.14.3"
 source = { editable = "packages/hexastack_cli" }
 dependencies = [
     { name = "hexastack-core" },
@@ -3380,7 +3380,7 @@ provides-extras = ["testing"]
 
 [[package]]
 name = "hexastack-core"
-version = "0.14.2"
+version = "0.14.3"
 source = { editable = "packages/hexastack_core" }
 dependencies = [
     { name = "pydantic", version = "2.13.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.15'" },
@@ -3459,7 +3459,7 @@ provides-extras = ["async", "debug", "filelock", "fsspec", "gcs", "identity", "o
 
 [[package]]
 name = "hexastack-cqrs"
-version = "0.14.2"
+version = "0.14.3"
 source = { editable = "packages/hexastack_cqrs" }
 dependencies = [
     { name = "hexastack-core" },
@@ -3487,7 +3487,7 @@ provides-extras = ["async", "huey"]
 
 [[package]]
 name = "hexastack-db"
-version = "0.14.2"
+version = "0.14.3"
 source = { editable = "packages/hexastack_db" }
 dependencies = [
     { name = "hexastack-core" },
@@ -3561,7 +3561,7 @@ provides-extras = ["sqlite", "postgresql", "pgvector", "duckdb", "analytics", "m
 
 [[package]]
 name = "hexastack-events"
-version = "0.14.2"
+version = "0.14.3"
 source = { editable = "packages/hexastack_events" }
 dependencies = [
     { name = "cloudevents" },
@@ -3630,7 +3630,7 @@ provides-extras = ["apprise", "dlt", "filelock", "hexaqueue", "huey", "janus", "
 
 [[package]]
 name = "hexastack-fastapi"
-version = "0.14.2"
+version = "0.14.3"
 source = { editable = "packages/hexastack_fastapi" }
 dependencies = [
     { name = "fastapi" },
@@ -3678,7 +3678,7 @@ provides-extras = ["auth", "docs", "granian", "ratelimit", "testing", "ziti"]
 
 [[package]]
 name = "hexastack-flags"
-version = "0.14.2"
+version = "0.14.3"
 source = { editable = "packages/hexastack_flags" }
 dependencies = [
     { name = "hexastack-core" },
@@ -3703,7 +3703,7 @@ provides-extras = ["flagd"]
 
 [[package]]
 name = "hexastack-flow"
-version = "0.14.2"
+version = "0.14.3"
 source = { editable = "packages/hexastack_flow" }
 dependencies = [
     { name = "hexaflow" },
@@ -3735,7 +3735,7 @@ otel = [
 
 [package.metadata]
 requires-dist = [
-    { name = "hexaflow", specifier = ">=0.5.3" },
+    { name = "hexaflow", specifier = ">=0.5.5" },
     { name = "hexastack-core", editable = "packages/hexastack_core" },
     { name = "hexastack-cqrs", editable = "packages/hexastack_cqrs" },
     { name = "hexastack-db", marker = "extra == 'db'", editable = "packages/hexastack_db" },
@@ -3749,7 +3749,7 @@ provides-extras = ["db", "events", "hexaqueue", "otel", "all"]
 
 [[package]]
 name = "hexastack-graphql"
-version = "0.14.2"
+version = "0.14.3"
 source = { editable = "packages/hexastack_graphql" }
 dependencies = [
     { name = "hexastack-core" },
@@ -3775,7 +3775,7 @@ provides-extras = ["fastapi"]
 
 [[package]]
 name = "hexastack-grpc"
-version = "0.14.2"
+version = "0.14.3"
 source = { editable = "packages/hexastack_grpc" }
 dependencies = [
     { name = "grpcio" },
@@ -3803,7 +3803,7 @@ provides-extras = ["reflection"]
 
 [[package]]
 name = "hexastack-logging"
-version = "0.14.2"
+version = "0.14.3"
 source = { editable = "packages/hexastack_logging" }
 dependencies = [
     { name = "hexastack-core" },
@@ -3849,7 +3849,7 @@ provides-extras = ["diagnostics", "loguru", "rich", "structlog", "all", "sentry"
 
 [[package]]
 name = "hexastack-mcp"
-version = "0.14.2"
+version = "0.14.3"
 source = { editable = "packages/hexastack_mcp" }
 dependencies = [
     { name = "hexastack-core" },
@@ -3875,7 +3875,7 @@ provides-extras = ["fastapi"]
 
 [[package]]
 name = "hexastack-otel"
-version = "0.14.2"
+version = "0.14.3"
 source = { editable = "packages/hexastack_otel" }
 dependencies = [
     { name = "hexastack-core" },
@@ -3908,7 +3908,7 @@ provides-extras = ["otlp"]
 
 [[package]]
 name = "hexastack-qual"
-version = "0.14.2"
+version = "0.14.3"
 source = { editable = "packages/hexastack_qual" }
 dependencies = [
     { name = "hexaqual", extra = ["all"] },
@@ -3934,7 +3934,7 @@ ui = [
 
 [package.metadata]
 requires-dist = [
-    { name = "hexaqual", extras = ["all"], specifier = ">=0.13.2" },
+    { name = "hexaqual", extras = ["all"], specifier = ">=0.14.4" },
     { name = "hexastack-core", editable = "packages/hexastack_core" },
     { name = "hexastack-cqrs", editable = "packages/hexastack_cqrs" },
     { name = "hexastack-events", marker = "extra == 'events'", editable = "packages/hexastack_events" },
@@ -3946,7 +3946,7 @@ provides-extras = ["events", "mcp", "ui", "all"]
 
 [[package]]
 name = "hexastack-ui"
-version = "0.14.2"
+version = "0.14.3"
 source = { editable = "packages/hexastack_ui" }
 dependencies = [
     { name = "hexastack-core" },
@@ -3992,7 +3992,7 @@ provides-extras = ["fastapi", "nicegui", "devtools", "textual", "all"]
 
 [[package]]
 name = "hexastack-workspace"
-version = "0.14.2"
+version = "0.14.3"
 source = { virtual = "." }
 dependencies = [
     { name = "hexastack", extra = ["all"] },
@@ -4096,7 +4096,7 @@ dev = [
     { name = "grpcio-reflection", specifier = ">=1.84.0" },
     { name = "grpcio-tools", specifier = ">=1.84.0" },
     { name = "hashids", specifier = ">=1.3.1" },
-    { name = "hexaqual", extras = ["all"], specifier = ">=0.14.0" },
+    { name = "hexaqual", extras = ["all"], specifier = ">=0.14.4" },
     { name = "hexaqueue", specifier = ">=0.12.2" },
     { name = "httpx", specifier = ">=0.28.1" },
     { name = "huey", specifier = ">=3.4.0" },

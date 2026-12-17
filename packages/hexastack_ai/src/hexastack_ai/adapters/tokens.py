@@ -8,7 +8,6 @@ Notes/Architectural Intent:
 
 from __future__ import annotations
 
-import logging
 from collections.abc import Sequence
 from typing import TYPE_CHECKING, Any
 
@@ -25,13 +24,14 @@ from hexastack_ai.domain.tokens import (
     get_model_budget,
 )
 from hexastack_ai.ports.tokens import TokenizerPort
+from hexastack_core.adapters.logging import get_logger
 
 if TYPE_CHECKING:
     from pathlib import Path
 
     from hexastack_core.ports.logging import LoggingPort
 
-_LOGGER = logging.getLogger(__name__)
+_LOGGER = get_logger(__name__)
 
 # Calibrated offline token density multipliers relative to OpenAI cl100k/o200k
 _PROVIDER_CALIBRATION: dict[str, float] = {

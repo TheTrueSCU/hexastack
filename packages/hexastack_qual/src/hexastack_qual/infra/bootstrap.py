@@ -7,9 +7,9 @@ Notes/Architectural Intent:
 
 from __future__ import annotations
 
-import logging
 from typing import TYPE_CHECKING
 
+from hexastack_core.adapters.logging import get_logger
 from hexastack_core.ports.bootstrap import BootstrapperPort
 from hexastack_core.ports.logging import LoggingPort
 from hexastack_cqrs.ports.buses import EventBusPort
@@ -31,8 +31,6 @@ from hexastack_qual.ports.mutator import MutationInspectorPort
 if TYPE_CHECKING:
     from hexastack_core.infra.bootstrap import BootstrapContext
     from hexastack_core.infra.registries.config import ConfigRegistry
-
-_fallback_logger = logging.getLogger(__name__)
 
 
 class QualBootstrapper(BootstrapperPort):
@@ -111,10 +109,7 @@ class QualBootstrapper(BootstrapperPort):
             register_quality_mcp_tools(get_mcp_registry())
         except ImportError as exc:
             msg = f"hexastack-mcp not installed; skipping MCP quality tools: {exc}"
-            if logger is not None:
-                logger.debug(msg)
-            else:
-                _fallback_logger.debug(msg)
+            get_logger(__name__, logger=logger).debug(msg)
 
     def register_config(self, registry: ConfigRegistry) -> None:
         """Phase 1: Register quality configuration schemas.

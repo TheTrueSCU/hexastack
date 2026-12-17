@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## v0.14.3 (2026-12-16)
+
+### Refactored & Logging
+- **Unified `get_logger` DI Helper (`hexastack-core`)**: Added `hexastack_core.adapters.logging.get_logger` (`logger` / DI container `LoggingPort` / `StandardLogger` fallback) and migrated all 8 non-logging-internal `logging.getLogger` call sites across `hexastack_qual`, `hexastack_events`, `hexastack_grpc`, `hexastack_ai`, `hexastack_mcp`, and `hexastack_fastapi`.
+- **Modularization & Test Hygiene (`hexastack-ui`, `hexastack-core`)**: Split `hexastack_ui.adapters.nicegui.devtools` into a cohesive subpackage (`<= 800` lines) with 1:1 test parity, promoted inline test doubles into `conftest.py` fixtures, and adopted `hexaqual>=0.14.4` (including `hexaqual-modularity.md`) and `hexaflow>=0.5.5`.
+
+### Packaging
+- Lockstep bump across all 18 workspace packages to `0.14.3`.
+
 ## v0.14.2 (2026-12-15)
 
 ### Features
