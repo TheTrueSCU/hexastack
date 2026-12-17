@@ -11,6 +11,8 @@ dependencies = [
 
 [tool.uv]
 package = false
+exclude-newer = "7 days"
+exclude-newer-package = { hexaqual = false, hexaflow = false, pytest-hexaqueue = false }
 exclude-dependencies = ["orjson"]
 override-dependencies = [
     "mako>=1.4.2",
