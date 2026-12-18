@@ -42,7 +42,10 @@ jobs:
       - name: Run Quality Gate via Hexaqual
         uses: TheTrueSCU/hexaqual@fbaf899b296b526cf14a87486be726f1da5cf744 # v0.14.1
         with:
-          sync-args: "--all-packages --all-extras --all-groups"
+          sync-args: "--locked --all-packages --all-extras --all-groups"
+
+      - name: Audit dependencies (pip-audit)
+        run: uv run pip-audit --local
 
       - name: Audit Repository Quality Gates
         run: uv run hexaqual sanity --audit-gates
@@ -135,7 +138,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
 
       - name: Install dependencies
-        run: uv sync --all-packages --all-extras --all-groups
+        run: uv sync --locked --all-packages --all-extras --all-groups
 
       - name: Connect to Hexaqueue Cluster (Cloud Execution)
         if: needs.cluster-probe.outputs.cluster_ready == 'true'
@@ -242,7 +245,7 @@ jobs:
           python-version: "3.13"
 
       - name: Install dependencies
-        run: uv sync --all-packages --all-extras --all-groups
+        run: uv sync --locked --all-packages --all-extras --all-groups
 
       - name: Install Graphviz
         run: sudo apt-get install -y graphviz
@@ -285,7 +288,7 @@ jobs:
           python-version: "3.13"
 
       - name: Install dependencies
-        run: uv sync --all-packages --all-extras --all-groups
+        run: uv sync --locked --all-packages --all-extras --all-groups
 
       - name: Run Affected Property-Based State Machine Testing
         run: uv run hexaqual test run -A -P --no-cov --allow-empty
@@ -314,7 +317,7 @@ jobs:
           python-version: "3.13"
 
       - name: Install dependencies
-        run: uv sync --all-packages --all-extras --all-groups
+        run: uv sync --locked --all-packages --all-extras --all-groups
 
       - name: Cache Playwright Browsers
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -388,7 +391,7 @@ jobs:
           python-version: "3.13"
 
       - name: Install dependencies
-        run: uv sync --all-packages --all-extras --all-groups
+        run: uv sync --locked --all-packages --all-extras --all-groups
 
       - name: Connect to Hexaqueue Cluster (Cloud Execution)
         if: needs.cluster-probe.outputs.cluster_ready == 'true'
