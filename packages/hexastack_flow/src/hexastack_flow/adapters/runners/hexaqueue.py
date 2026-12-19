@@ -8,6 +8,7 @@ Notes/Architectural Intent:
     and domain events.
 """
 
+import contextlib
 import json
 from collections.abc import Sequence
 from datetime import UTC, datetime
@@ -358,18 +359,16 @@ class HexaqueueWorkflowOrchestratorAdapter(CqrsWorkflowOrchestratorPort):
     def _stream_or_poll_run(self, run_id: str, workflow_name: str) -> dict[str, Any]:
         """Stream progress via Server-Sent Events or fallback to polling."""
         # Try SSE stream first
-        try:
-            with self._client.stream(
-                "GET", f"/api/v1/runs/{run_id}/stream"
-            ) as stream_resp:
-                if stream_resp.status_code == 200:
-                    terminal_data = self._consume_sse_stream(
-                        run_id, workflow_name, stream_resp
-                    )
-                    if terminal_data:
-                        return terminal_data
-        except Exception:
-            pass
+        with (
+            contextlib.suppress(Exception),
+            self._client.stream("GET", f"/api/v1/runs/{run_id}/stream") as stream_resp,
+        ):
+            if stream_resp.status_code == 200:
+                terminal_data = self._consume_sse_stream(
+                    run_id, workflow_name, stream_resp
+                )
+                if terminal_data:
+                    return terminal_data
 
         return self._poll_run_state(run_id)
 

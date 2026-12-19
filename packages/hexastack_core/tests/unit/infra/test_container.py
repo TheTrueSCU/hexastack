@@ -144,7 +144,7 @@ def test_micro_container_register_protocol():
     container = MicroContainer()
 
     # Register with callable factory
-    container.register(ParameterlessService, lambda: ParameterlessService())
+    container.register(ParameterlessService, ParameterlessService)
     has_reg = ParameterlessService in container
     assert has_reg is True
     first = container.resolve(ParameterlessService)

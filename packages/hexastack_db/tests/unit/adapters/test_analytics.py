@@ -1,5 +1,4 @@
 import time
-from typing import Any, cast
 
 import duckdb
 import pytest
@@ -141,7 +140,7 @@ def test_polars_columnar_adapter_errors():
 
     # Unsupported export format
     with pytest.raises(ColumnarQueryError) as exc_fmt:
-        bad_adapter.export("SELECT 1", format=cast("Any", "unsupported_format"))
+        bad_adapter.export("SELECT 1", format="unsupported_format")  # ty: ignore[invalid-argument-type]
     assert "Unsupported columnar export format" in str(exc_fmt.value)
 
 

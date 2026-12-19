@@ -9,16 +9,15 @@ Notes/Architectural Intent:
 
 from __future__ import annotations
 
+import contextlib
 import inspect
 from collections.abc import Callable
-from typing import TYPE_CHECKING, Any, TypeVar, overload
+from typing import TYPE_CHECKING, Any, overload
 
 from hexastack_core.utils.runtime import is_edge, is_micropython, is_wasm
 
 if TYPE_CHECKING:
     from hexastack_core.ports.container import ContainerPort
-
-T = TypeVar("T")
 
 
 class ContainerException(Exception):
@@ -149,10 +148,12 @@ class MicroContainer:
             self.add_transient(obj_type)
 
     @overload
-    def resolve[R](self, obj_type: type[R], *args: Any, **kwargs: Any) -> R: ...
+    def resolve[R](self, obj_type: type[R], *args: Any, **kwargs: Any) -> R:
+        pass
 
     @overload
-    def resolve(self, obj_type: str, *args: Any, **kwargs: Any) -> Any: ...
+    def resolve(self, obj_type: str, *args: Any, **kwargs: Any) -> Any:
+        pass
 
     def resolve(self, obj_type: Any, *args: Any, **kwargs: Any) -> Any:
         """Resolve and return an instance of the requested service type or key.
@@ -192,14 +193,12 @@ class MicroContainer:
     def _invoke_factory(
         self, factory: Callable[..., Any], *args: Any, **kwargs: Any
     ) -> Any:
-        try:
+        with contextlib.suppress(ValueError, TypeError):
             sig = inspect.signature(factory)
             if len(sig.parameters) == 0:
                 return factory()
             if len(sig.parameters) == 1 and not args:
                 return factory(self, **kwargs)
-        except (ValueError, TypeError):
-            pass
         return factory(*args, **kwargs)
 
     def _instantiate_class(self, cls: type[Any]) -> Any:
