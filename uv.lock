@@ -23,6 +23,19 @@ exclude-newer-span = "P7D"
 [options.exclude-newer-package]
 hexaflow = false
 hexaqual = false
+hexaqueue = false
+hexaqueue-cli = false
+hexaqueue-collateral = false
+hexaqueue-core = false
+hexaqueue-dashboard = false
+hexaqueue-github-runner = false
+hexaqueue-gitlab-runner = false
+hexaqueue-kueue = false
+hexaqueue-monitor = false
+hexaqueue-scanner = false
+hexaqueue-server = false
+hexaqueue-worker = false
+hexaqueue-workflow = false
 pytest-hexaqueue = false
 
 [manifest]
@@ -2621,7 +2634,7 @@ all = [
 
 [[package]]
 name = "hexaqueue"
-version = "0.12.2"
+version = "0.15.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "hexaqueue-cli" },
@@ -2638,14 +2651,14 @@ dependencies = [
     { name = "hexaqueue-workflow" },
     { name = "pytest-hexaqueue" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/c4/9f/2f56ff3908af88b5b2c85dc6421a64cc0c299d12cc8830ecd00db3c19a24/hexaqueue-0.12.2.tar.gz", hash = "sha256:76c22eb75e15567056bef1eed3552f63d947b0e6c479e83a75cf6b611ffeddf2", size = 4511, upload-time = "2026-11-28T04:28:02.033Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/56/50/348c4f7b5c9428086a8422daaec7c881ab3d232eb3dd229584d2d2521a75/hexaqueue-0.15.0.tar.gz", hash = "sha256:a2acf82f44f75c594430d5261b1b0798bf507aa9e78cfe060028ed34117c66bc", size = 4510, upload-time = "2026-12-15T06:38:23.981Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/7b/5e/88b805d95af3cdb2405b415a724d7cb14c2dae5d6d49f533beae2bf5b140/hexaqueue-0.12.2-py3-none-any.whl", hash = "sha256:9d13d26040fcfb5e27c2ca9d115424ac84ca8080f9df00ee1ab5b999ea08f5c6", size = 5246, upload-time = "2026-11-28T04:27:47.59Z" },
+    { url = "https://files.pythonhosted.org/packages/a0/17/cbb339d9ddba93c5b1158b339b5d4b46cab5bcb946a0764cc7bdbc94e979/hexaqueue-0.15.0-py3-none-any.whl", hash = "sha256:5a65cad6ceccecbe9492578b570d6d454e144b3aea90a716d38f4cd35e53bae4", size = 5247, upload-time = "2026-12-15T06:38:11.713Z" },
 ]
 
 [[package]]
 name = "hexaqueue-cli"
-version = "0.12.2"
+version = "0.15.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "hexaqueue-core" },
@@ -2664,14 +2677,14 @@ dependencies = [
     { name = "rich" },
     { name = "typer" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/98/a6/257d748dbed86d80887d824cbf2a165296b895fe12e29d6f06bddec326c2/hexaqueue_cli-0.12.2.tar.gz", hash = "sha256:cf2b870a0c4d3ad0ca742bc1459c138e0e706e0b414339fa60ef5b85a06980c3", size = 58417, upload-time = "2026-11-28T04:28:03.129Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/cb/40/8ab516ff33cdcab7a683483645e494520870fce747f000790e134da9e263/hexaqueue_cli-0.15.0.tar.gz", hash = "sha256:e8e4ce21d03053d14fbce6355d5f0c54600964141d87ef369384508064b03325", size = 82807, upload-time = "2026-12-15T06:38:24.51Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/80/18/c258b4ae1c3ed4e9d7fe11e94b5cc6cbade6d2bbd74d8ef138cf181d8bc6/hexaqueue_cli-0.12.2-py3-none-any.whl", hash = "sha256:1bab6671dc85c8b2c85448630b8ac654593c16f1b66f6b54363021ab729a9b4e", size = 72470, upload-time = "2026-11-28T04:27:48.529Z" },
+    { url = "https://files.pythonhosted.org/packages/1f/aa/43b76af50d4891a488e93b4e63bd63f3f545614327e8ebb28dbbeb912484/hexaqueue_cli-0.15.0-py3-none-any.whl", hash = "sha256:6e311bdc8a2c5a8af09f350b83d498de7e293f5f25d7b5522fee42df0abf36dd", size = 99100, upload-time = "2026-12-15T06:38:12.483Z" },
 ]
 
 [[package]]
 name = "hexaqueue-collateral"
-version = "0.12.2"
+version = "0.15.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "hexaqueue-core" },
@@ -2680,14 +2693,14 @@ dependencies = [
     { name = "hexastack-events" },
     { name = "hexastack-fastapi" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/64/89/c95ffbab6a140beb10890490a87cd65cb14aad36ebbcae4887097adfb71e/hexaqueue_collateral-0.12.2.tar.gz", hash = "sha256:d0dfa6e15206338b4796b19c2cf384b46d94bc281eb804381e0d7f3bf3a1981f", size = 12467, upload-time = "2026-11-28T04:28:04.324Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/01/b2/d90323588b4c513ad1ec72f7a07b380a4289cfd24ba5546c109023db5c1a/hexaqueue_collateral-0.15.0.tar.gz", hash = "sha256:cfa89543c033d578dfddec52cb2d2a6a9adcbfe7df39564c0ba0f8663c6f9dcb", size = 12917, upload-time = "2026-12-15T06:38:25.379Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/3b/58/3ead7d902facf6ffc315fb5ba541568e93a9c678187f028e67186caff407/hexaqueue_collateral-0.12.2-py3-none-any.whl", hash = "sha256:8770b2cdc9a512725ec4d1271b79dd6262ca34ab1c59e409dce7a909198a190a", size = 16077, upload-time = "2026-11-28T04:27:49.616Z" },
+    { url = "https://files.pythonhosted.org/packages/ca/60/d5f522d067e3333c2bcd4e2166536f46dfe3655c027a629dd45ee5bf52db/hexaqueue_collateral-0.15.0-py3-none-any.whl", hash = "sha256:98aced5a0d57b256e5c981d2fc58bf9804faac06ffd62740f7db0f9700049cc0", size = 16531, upload-time = "2026-12-15T06:38:13.289Z" },
 ]
 
 [[package]]
 name = "hexaqueue-core"
-version = "0.12.2"
+version = "0.15.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cryptography" },
@@ -2697,14 +2710,14 @@ dependencies = [
     { name = "pydantic", version = "2.13.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.15'" },
     { name = "pydantic", version = "2.14.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.15'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/cc/d4/ceb5713058f5dadcf5f350b2f18e451de931f1ea7f86b661b5c6a250c218/hexaqueue_core-0.12.2.tar.gz", hash = "sha256:d1419d699a8afb1fc1f8f1c7ccd2a949f83afd34966d2b328689d70679682f72", size = 134303, upload-time = "2026-11-28T04:28:04.951Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/cf/cb/3e2ced2aed89fe6c40043fb3feeeed5b90b2cddf4fc739a9e512dd8033fe/hexaqueue_core-0.15.0.tar.gz", hash = "sha256:e5e4227b8dc936ee2247c98735a6cbb1fe30b1b722860cbf738b0b9675e06441", size = 163633, upload-time = "2026-12-15T06:38:25.955Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/65/0a/69ff8723fa0985b9a145a1838c453ed70b478022f47ef7d521f514d7b0e0/hexaqueue_core-0.12.2-py3-none-any.whl", hash = "sha256:56def239df174166b799e8a54330f685056e08408af0964d30931089927cae29", size = 179471, upload-time = "2026-11-28T04:27:50.63Z" },
+    { url = "https://files.pythonhosted.org/packages/7a/26/17191d0fc3df616b9a201c8574e58f22d8ef4cf8d044ddd7cf99fd2dac09/hexaqueue_core-0.15.0-py3-none-any.whl", hash = "sha256:9d8e8b26d6a6155c7bf2266d3c0ff692f8b20c9c4af20cbeedf882790aaf8d6e", size = 212393, upload-time = "2026-12-15T06:38:14.13Z" },
 ]
 
 [[package]]
 name = "hexaqueue-dashboard"
-version = "0.12.2"
+version = "0.15.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "diagrams" },
@@ -2715,21 +2728,23 @@ dependencies = [
     { name = "hexastack-auth" },
     { name = "hexastack-core" },
     { name = "hexastack-cqrs" },
+    { name = "hexastack-db", extra = ["migrations"] },
     { name = "hexastack-fastapi" },
+    { name = "hexastack-flags" },
     { name = "hexastack-grpc" },
     { name = "hexastack-ui", extra = ["nicegui"] },
     { name = "httpx" },
     { name = "pydantic", version = "2.13.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.15'" },
     { name = "pydantic", version = "2.14.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.15'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/f6/db/8271a07d6863d96bf39e1fde7875873755825c562edcc2c4afbb4e3ea132/hexaqueue_dashboard-0.12.2.tar.gz", hash = "sha256:397166e9aabfbbaab57e7dc6902990913f830055d585d6ff2055c46a38e88368", size = 69072, upload-time = "2026-11-28T04:28:05.838Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/1a/1d/d5324d0a1fd681440cd2d3862cdbb0d725e4f35e7b509b8dad7d1447bf95/hexaqueue_dashboard-0.15.0.tar.gz", hash = "sha256:d61742e83a2bd5d9c8f98a461d3beed3302077c495123b979aca0cc23a6a60e6", size = 141424, upload-time = "2026-12-15T06:38:26.607Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/7c/77/b4be54edeb6295edfe7afd8b2580b8ede44a887eccc176224bbb89e68848/hexaqueue_dashboard-0.12.2-py3-none-any.whl", hash = "sha256:8ec085769d2e754c4df174b18000e4d102a54ff57579a00de5e6969ff4cb0223", size = 83993, upload-time = "2026-11-28T04:27:51.863Z" },
+    { url = "https://files.pythonhosted.org/packages/37/c3/fb4256d5d897d5e4a32010e0a7417e7594cf1fcb5614f55f2e585d7f83f9/hexaqueue_dashboard-0.15.0-py3-none-any.whl", hash = "sha256:94615bea1482f89779791bb2a53225869f501beb5a9dcaf3dc5b85d4f6a532a7", size = 158674, upload-time = "2026-12-15T06:38:15.362Z" },
 ]
 
 [[package]]
 name = "hexaqueue-github-runner"
-version = "0.12.2"
+version = "0.15.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cryptography" },
@@ -2739,38 +2754,38 @@ dependencies = [
     { name = "pydantic", version = "2.13.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.15'" },
     { name = "pydantic", version = "2.14.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.15'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ab/34/a3f45130d048bc2962f15cdc7d9ae4b23c409e451462b900969a0f447807/hexaqueue_github_runner-0.12.2.tar.gz", hash = "sha256:d59e60714aa60ea1e856768320179e7e9c45b75ced74825e7e9a10063781909d", size = 19734, upload-time = "2026-11-28T04:28:06.482Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/33/c3/0ae421e752667b9e4d447d094250b14e541076e8d2d4fe0618abc736600a/hexaqueue_github_runner-0.15.0.tar.gz", hash = "sha256:443e379d87eaa36acc5d67340d9afe5a6b53a34c9f077b1e0280b9f5974b7db3", size = 19732, upload-time = "2026-12-15T06:38:27.237Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/54/3c/367c41c1c165605a02803d75dc9d95c923a4496d1b55ba5adc1493f21879/hexaqueue_github_runner-0.12.2-py3-none-any.whl", hash = "sha256:254bf3b2b25b8a8652e4b89f8f7b4d03b4283d8c32592b6afe648079e47db7c4", size = 28028, upload-time = "2026-11-28T04:27:52.836Z" },
+    { url = "https://files.pythonhosted.org/packages/7c/05/d069a96f4f9be4c85f6137243e4999886e5ef7b63231a8f0206fdad1c11e/hexaqueue_github_runner-0.15.0-py3-none-any.whl", hash = "sha256:59f70f2f4e8c9caf0873f436db91f23f44a34fa961fce9191ff6a652d4384716", size = 28031, upload-time = "2026-12-15T06:38:16.516Z" },
 ]
 
 [[package]]
 name = "hexaqueue-gitlab-runner"
-version = "0.12.2"
+version = "0.15.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "hexaqueue-core" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/5b/2b/6b3a4851a08082522f251135974fb6a5d7284c2769f5400a215da1466d54/hexaqueue_gitlab_runner-0.12.2.tar.gz", hash = "sha256:ac03ef579c20b7ab381f5cffc8e2a186bc3926186dbe273a330d5dbcbed9bf1a", size = 1555, upload-time = "2026-11-28T04:28:06.995Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/8b/34/eee7ea7b8cbac88ecd41179bbf6a0a6f31dc8a7f763b839e491c9c6d10d6/hexaqueue_gitlab_runner-0.15.0.tar.gz", hash = "sha256:88c79e9e4e974127e54929b432bafdacac067a599825416bb6a09cde70bd00d0", size = 1556, upload-time = "2026-12-15T06:38:27.788Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/d7/d9/4ec007ac3145c328933bd2565063f540dd31c079519a579b16238f9d42fb/hexaqueue_gitlab_runner-0.12.2-py3-none-any.whl", hash = "sha256:43ba6faf84e3c464fe4c4f2526ee916943f737d29d7a40d9485aee03184a60b8", size = 2044, upload-time = "2026-11-28T04:27:53.672Z" },
+    { url = "https://files.pythonhosted.org/packages/dd/18/468565f9558b7e582b801ba131d43e4a960f7c8acb2e5f313835e05e26b6/hexaqueue_gitlab_runner-0.15.0-py3-none-any.whl", hash = "sha256:622064eabddbff298c5e8dbafcdc6cbedc0cbdfe8cadf760fd3812009fcb6b3d", size = 2046, upload-time = "2026-12-15T06:38:17.207Z" },
 ]
 
 [[package]]
 name = "hexaqueue-kueue"
-version = "0.12.2"
+version = "0.15.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "hexaqueue-core" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/09/bb/15d5b44c98013ad651af21ed86e8631fdb7392b050fd6a8067bad9db8f4b/hexaqueue_kueue-0.12.2.tar.gz", hash = "sha256:148ccc10e61bf42bef089c537a9aac917664cb7e70274634e64d304619dd5aca", size = 1523, upload-time = "2026-11-28T04:28:07.445Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/62/3f/3050513a7b31aad390b0c000fc2add007a956c72429ac6070b7cf81ba236/hexaqueue_kueue-0.15.0.tar.gz", hash = "sha256:712cb1aba8a58ac3b5e257227800f66a5473bb3eebac27f582dbd01f1808f69e", size = 1527, upload-time = "2026-12-15T06:38:28.272Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/75/3b/8f91c039e9998b177c43b06e861142124a4da1e7782ff2b0bfbe1301ffbe/hexaqueue_kueue-0.12.2-py3-none-any.whl", hash = "sha256:a924ae67fae033a0f0cb9cde08cb5f893e78c52c88ef9d4c4ab4d5dfdc065021", size = 1926, upload-time = "2026-11-28T04:27:54.65Z" },
+    { url = "https://files.pythonhosted.org/packages/16/55/d6e41cb391e84727a595f1fb4163a501a6c7600b20f8b6c65153615c6d7e/hexaqueue_kueue-0.15.0-py3-none-any.whl", hash = "sha256:9cbd4778634bcfab215add4db331a3d1176355f23cfa7a91816e5daf2ee9a9c1", size = 1930, upload-time = "2026-12-15T06:38:17.87Z" },
 ]
 
 [[package]]
 name = "hexaqueue-monitor"
-version = "0.12.2"
+version = "0.15.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "hexaqueue-core" },
@@ -2778,14 +2793,14 @@ dependencies = [
     { name = "hexastack-events" },
     { name = "hexastack-otel" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/2f/a8/9ee2aaef2080ea1301f0db576371ba19959925619ac34fcf51f8fa94bd2a/hexaqueue_monitor-0.12.2.tar.gz", hash = "sha256:6756e94a08c954902efc50e2ee6e1926701016c783a47f377b362aa17f7b209d", size = 9318, upload-time = "2026-11-28T04:28:07.967Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/4b/fe/9d1f65403da0161bb3602242a6a116dce0caed7eb9f29c8d496ff31ed010/hexaqueue_monitor-0.15.0.tar.gz", hash = "sha256:93f937ca9628152c28cd6c6ba078572c8f3c498b2c7a70726ea53934a74acdcf", size = 9323, upload-time = "2026-12-15T06:38:28.741Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a5/a9/391cc497435a20868db249a3ee5d56ea7e83f0abc9ebf90028ae1323353f/hexaqueue_monitor-0.12.2-py3-none-any.whl", hash = "sha256:fd5f5fb5f50d7e1b92059c7c675114fe5c39b86f184eb70c1b9486b9edee6ad4", size = 13771, upload-time = "2026-11-28T04:27:55.583Z" },
+    { url = "https://files.pythonhosted.org/packages/15/82/6bc6b00c324366d746e463c640d87372da629e9ceac19f41d55ddea2a5e3/hexaqueue_monitor-0.15.0-py3-none-any.whl", hash = "sha256:201211dff21b576fee301954daf193a3fb59f5cf8cd5abd47e5434da36d1f516", size = 13770, upload-time = "2026-12-15T06:38:18.851Z" },
 ]
 
 [[package]]
 name = "hexaqueue-scanner"
-version = "0.12.2"
+version = "0.15.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "hexaqueue-core" },
@@ -2794,14 +2809,14 @@ dependencies = [
     { name = "hexastack-events" },
     { name = "hexastack-logging" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/1b/50/6de3ad57cff05c2bd034e7dc78b63ebc76fa1425bf3bc139f918455528a4/hexaqueue_scanner-0.12.2.tar.gz", hash = "sha256:5807679697f176103439727d153f6d52127f19ae242cf8b31bdcae16b504b2e4", size = 15843, upload-time = "2026-11-28T04:28:08.685Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/97/d9/e0464418b2bb900d12e7c5f07f845243c6539f1d0675151a7182bdfe4038/hexaqueue_scanner-0.15.0.tar.gz", hash = "sha256:aad6e24e53c858985dfed9be12ad2949393384b1aeae2adbe0fd0199bbc3b902", size = 15835, upload-time = "2026-12-15T06:38:29.241Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/4a/9a/5342fd35234dce5f3279d292ed4650ed99acca94db3b8b7bd8604bd62e16/hexaqueue_scanner-0.12.2-py3-none-any.whl", hash = "sha256:db0ec520e4cfd7113cfb77fb206206854bff5e9b604491770a2efd6940e0522b", size = 23126, upload-time = "2026-11-28T04:27:56.632Z" },
+    { url = "https://files.pythonhosted.org/packages/42/3b/ddfb9006896d60f60669ce73bbfeb63081b1f515980cf8410983a08fc157/hexaqueue_scanner-0.15.0-py3-none-any.whl", hash = "sha256:7eaa7167405978f95e07102aa688f8e3b2164a99417520cb3133229a4ec7e7e7", size = 23127, upload-time = "2026-12-15T06:38:19.782Z" },
 ]
 
 [[package]]
 name = "hexaqueue-server"
-version = "0.12.2"
+version = "0.15.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "greenlet" },
@@ -2811,9 +2826,10 @@ dependencies = [
     { name = "hexastack-auth" },
     { name = "hexastack-core" },
     { name = "hexastack-cqrs" },
-    { name = "hexastack-db" },
-    { name = "hexastack-events" },
+    { name = "hexastack-db", extra = ["migrations"] },
+    { name = "hexastack-events", extra = ["apprise"] },
     { name = "hexastack-fastapi" },
+    { name = "hexastack-flags" },
     { name = "hexastack-grpc" },
     { name = "hexastack-logging" },
     { name = "hexastack-mcp" },
@@ -2822,14 +2838,14 @@ dependencies = [
     { name = "polars" },
     { name = "pyarrow" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/5e/40/6011bb313f4bdf15e18c95cad97736d6cacc0da094c95cc4ced22731ccc3/hexaqueue_server-0.12.2.tar.gz", hash = "sha256:5b9cc43dd4f01ba55b81e82c51a5ec4ebe80b4cfc1fb5f0f45e311800232dcea", size = 128197, upload-time = "2026-11-28T04:28:09.358Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/6b/b5/f92bb1c670775c2d24a25f141e5c0e0d733f4de23f153e678cef0c44af44/hexaqueue_server-0.15.0.tar.gz", hash = "sha256:8064df3ed48cd107285f399006f97b409cb7e919f89e993798f4eece1acb941a", size = 173322, upload-time = "2026-12-15T06:38:29.877Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/02/e9/5219981b4a88edc73fa3c1bb166cecfae2acbf323acb30004de37c1c81cc/hexaqueue_server-0.12.2-py3-none-any.whl", hash = "sha256:3305735831bcfde59ff5fcbdc7ac9ebf4991f60c051d53a7bc97aa5ec08cde2c", size = 161380, upload-time = "2026-11-28T04:27:57.795Z" },
+    { url = "https://files.pythonhosted.org/packages/53/ef/7570bc02f7041d208b74372c9521d93e0babb3026c0276538630c514d85f/hexaqueue_server-0.15.0-py3-none-any.whl", hash = "sha256:f879559b5eda6099b5407b0bf9eea97d4f69188b090c64a4296311674a00308e", size = 212852, upload-time = "2026-12-15T06:38:20.54Z" },
 ]
 
 [[package]]
 name = "hexaqueue-worker"
-version = "0.12.2"
+version = "0.15.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "hexaqueue-collateral" },
@@ -2840,14 +2856,14 @@ dependencies = [
     { name = "hexastack-logging" },
     { name = "httpx" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ec/15/69c508aa279c354ac43e6e170dc957ab025c1e35e3ebb3b2237057b1ad47/hexaqueue_worker-0.12.2.tar.gz", hash = "sha256:393fcdc8cfe5d288c3c84be145e18aed9437d13d472773b2d00b15f207ef352e", size = 47394, upload-time = "2026-11-28T04:28:10.125Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/10/1b/b53c3968b18474ef97e5675bc2f6d8c21c9646c8be59907d26fbf6ed0ff6/hexaqueue_worker-0.15.0.tar.gz", hash = "sha256:a49ee25fa98ad6d760dd032d3ea010d45b4b86e1fa3c22d15b47dad37d7d4372", size = 47353, upload-time = "2026-12-15T06:38:30.798Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/f8/38/7c869d37e09a9edfb53348a20e4abd10bb3e4f267e5a948eef7b72e426af/hexaqueue_worker-0.12.2-py3-none-any.whl", hash = "sha256:5c5c8f3542b33389ca87a1b77ce15149eb06a1f1fa7e70ea53ac43b5d7cfd587", size = 63161, upload-time = "2026-11-28T04:27:58.998Z" },
+    { url = "https://files.pythonhosted.org/packages/b5/6e/b2e8d38086187ab7defcc1f110364591dc2db9591efab96728bfe88e2cbd/hexaqueue_worker-0.15.0-py3-none-any.whl", hash = "sha256:f693ba4d9cf3a4bf747846fe1394daf47785ff1e3f17d94477f2e034984ca501", size = 63170, upload-time = "2026-12-15T06:38:21.688Z" },
 ]
 
 [[package]]
 name = "hexaqueue-workflow"
-version = "0.12.2"
+version = "0.15.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "hexaflow" },
@@ -2859,9 +2875,9 @@ dependencies = [
     { name = "pydantic", version = "2.13.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.15'" },
     { name = "pydantic", version = "2.14.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.15'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/42/a1/9ac16539c03e27b48268cbbbd0eafb81f24c3741318884f40552eb88f4e4/hexaqueue_workflow-0.12.2.tar.gz", hash = "sha256:121c4c8ed00a226a7ebabf1d8ac8abb6bcb58b049c40ebc859d7258e68d23e59", size = 22686, upload-time = "2026-11-28T04:28:10.984Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/00/6d/0f0e9e58531186bc56b08d157febd5c5092851c3d5ee445fea6c5f85e91f/hexaqueue_workflow-0.15.0.tar.gz", hash = "sha256:d26a5a3f0c05fc37160c5ed8042761ffdc8b433e25be32f35be22a84d88afcef", size = 22681, upload-time = "2026-12-15T06:38:31.34Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/c3/6e/07bc2059a7e8f543136bd468d1801efe75a23a64932848fdcb2f66e35de6/hexaqueue_workflow-0.12.2-py3-none-any.whl", hash = "sha256:34751739808f26a55950272f0ba441b90b09ee80b21fd3c1b6c270f75bad6ff4", size = 30548, upload-time = "2026-11-28T04:28:00.265Z" },
+    { url = "https://files.pythonhosted.org/packages/6c/6b/b3c1039c295144b3ecc9d78833427c0c139bb19cd512cfc0be8d567bf884/hexaqueue_workflow-0.15.0-py3-none-any.whl", hash = "sha256:03706d62d10f9aa50ff84cd0335e15fb0e68ff2746a79424370d5660c9254246", size = 30550, upload-time = "2026-12-15T06:38:22.491Z" },
 ]
 
 [[package]]
@@ -4106,7 +4122,7 @@ dev = [
     { name = "grpcio-tools", specifier = ">=1.84.0" },
     { name = "hashids", specifier = ">=1.3.1" },
     { name = "hexaqual", extras = ["all"], specifier = ">=0.14.5" },
-    { name = "hexaqueue", specifier = ">=0.12.2" },
+    { name = "hexaqueue", specifier = ">=0.15.0" },
     { name = "httpx", specifier = ">=0.28.1" },
     { name = "huey", specifier = ">=3.4.0" },
     { name = "hypothesis", specifier = ">=6.168.1" },
@@ -7297,7 +7313,7 @@ wheels = [
 
 [[package]]
 name = "pytest-hexaqueue"
-version = "0.12.2"
+version = "0.15.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "hexaqueue-collateral" },
@@ -7307,9 +7323,9 @@ dependencies = [
     { name = "pydantic", version = "2.14.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.15'" },
     { name = "pytest" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/33/d5/46a775f7bdbe6293b3e1f2890218c76a452d9c4ae86b9e66e791e3db4c23/pytest_hexaqueue-0.12.2.tar.gz", hash = "sha256:71e0945cf25c33464b4f10667232da9054c1303c3ca73618fd87c63d8f8843e4", size = 29963, upload-time = "2026-11-28T04:28:11.807Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/17/97/2201d2a01ba840575b8ca1c881f61d3b748145c2bbd66397f3d8450931ef/pytest_hexaqueue-0.15.0.tar.gz", hash = "sha256:52cb8dcca3037110685085e0fcd3a736cfb559def991c936f9bb6389cd1d6fe6", size = 30871, upload-time = "2026-12-15T06:38:31.88Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/45/db/652cd425b8aa2eb7ddf73a146b8043fe4aaaa00ab8b18489251acb386556/pytest_hexaqueue-0.12.2-py3-none-any.whl", hash = "sha256:1658309b72f17fbbea6e5d08e25624d1e74e80774e9ac7efa38fbeab6fe5e6be", size = 37962, upload-time = "2026-11-28T04:28:01.304Z" },
+    { url = "https://files.pythonhosted.org/packages/d5/21/7deada94fcb887b4b8a20b8068b4bd108d276465d21079eaf51d3eb9c852/pytest_hexaqueue-0.15.0-py3-none-any.whl", hash = "sha256:9e15ad534a1a78ef52475e8ab1f9229c6a83920045ecf4d711bf74593d931079", size = 39521, upload-time = "2026-12-15T06:38:23.271Z" },
 ]
 
 [[package]]

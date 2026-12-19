@@ -12,7 +12,7 @@ dependencies = [
 [tool.uv]
 package = false
 exclude-newer = "7 days"
-exclude-newer-package = { hexaqual = false, hexaflow = false, pytest-hexaqueue = false }
+exclude-newer-package = { hexaqual = false, hexaflow = false, hexaqueue = false, hexaqueue-cli = false, hexaqueue-collateral = false, hexaqueue-core = false, hexaqueue-dashboard = false, hexaqueue-github-runner = false, hexaqueue-gitlab-runner = false, hexaqueue-kueue = false, hexaqueue-monitor = false, hexaqueue-scanner = false, hexaqueue-server = false, hexaqueue-worker = false, hexaqueue-workflow = false, pytest-hexaqueue = false }
 exclude-dependencies = ["orjson"]
 override-dependencies = [
     "mako>=1.4.2",
@@ -68,7 +68,7 @@ dev = [
     "grpcio-tools>=1.84.0",
     "hashids>=1.3.1",
     "hexaqual[all]>=0.14.5",
-    "hexaqueue>=0.12.2",
+    "hexaqueue>=0.15.0",
     "httpx>=0.28.1",
     "huey>=3.4.0",
     "hypothesis>=6.168.1",
