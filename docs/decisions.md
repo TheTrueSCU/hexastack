@@ -17,7 +17,7 @@
 | [**ADR-005**](#adr-005-decoupled-quality-governance-tooling-via-standalone-hexaqual) | Decoupled Quality & Governance Tooling via Standalone `hexaqual` | 2026-09-14 (`v0.5.0`) | **Accepted** | Developer tools isolated into standalone `hexaqual` dev dependency. |
 | [**ADR-006**](#adr-006-distributed-saga-orchestration-via-hexaflow-dag-engine) | Distributed Saga Orchestration via Hexaflow DAG Engine | 2026-09-10 (`v0.4.0`) | **Accepted** | Multi-step workflows pair forward steps with backward `on_failure` compensations. |
 | [**ADR-007**](#adr-007-ambient-context-propagation-for-distributed-tracing-tenancy) | Ambient Context Propagation for Distributed Tracing & Tenancy | 2026-08-27 (`v0.1.0`) | **Accepted** | Context variables propagate spans and correlation IDs without signature pollution. |
-| [**ADR-008**](#adr-008-zero-trust-dark-microservice-hosting-via-openziti-zrok) | Zero-Trust Dark Microservice Hosting via OpenZiti & zrok | 2026-09-28 (`v0.6.0`) | **Accepted** | Services can bind dark overlay networks without public inbound listening ports. |
+| [**ADR-008**](#adr-008-zero-trust-dark-microservice-hosting-via-openziti-zrok) | Zero-Trust Dark Microservice Hosting via OpenZiti & zrok | 2026-09-28 (`v0.6.0`) | **Accepted** (amended 2026-12-19) | Services can bind dark overlay networks without public inbound listening ports; overlay vendor is a deployment choice (OpenZiti/zrok adapters; Tailscale in production). |
 | [**ADR-009**](#adr-009-chapterized-visual-narration-sliced-demo-generation) | Chapterized Visual Narration & Sliced Demo Generation | 2026-10-15 (`v0.9.0`) | **Accepted** | `CliNarrator.checkpoint_segment()` and Hexaflow DAGs slice tutorial demos into chapters. |
 | [**ADR-010**](#adr-010-typo-tolerant-non-interactive-safe-cli-via-typersuggest) | Typo-Tolerant, Non-Interactive Safe CLI via `TyperSuggest` | 2026-10-17 (`v0.9.0`) | **Accepted** | Levenshtein suggestion with negative number immunity and non-interactive CI fallback. |
 | [**ADR-011**](#adr-011-strict-wcag-21-aa-ui-accessibility-invariants-via-axe-core) | Strict WCAG 2.1 AA UI Accessibility Invariants via `axe-core` | 2026-09-22 (`v0.6.0`) | **Accepted** | NiceGUI DevTools console must pass Playwright + `axe-core` with 0 critical/serious errors. |
@@ -183,6 +183,11 @@
   - *Standard reverse proxies (Nginx/Traefik) with public IPs*: Rejected because exposed open ports remain vulnerable to zero-day vulnerabilities and DDoS attacks.
 - **Enforcement Mechanism**:
   - `OpenZitiASGIAdapter` and `RemoteExecutionPort` unit and integration tests.
+
+- **Amendment (2026-12-19, `v0.14.4`) — Overlay Neutrality & Tailscale in Production**:
+  The invariant of ADR-008 is *"no public inbound listening ports; reachable only over an authenticated, encrypted overlay"*, not a specific overlay vendor. The OpenZiti/zrok/SSH adapters in `hexastack-fastapi` remain supported and unchanged, but the live Hexa ecosystem control plane (`hexaqueue`, see `hexaqueue` ADR-012) now satisfies the same invariant with **Tailscale Serve** (services bound to `127.0.0.1`, Funnel disabled, direct WireGuard over UDP `41641`) and **tag-scoped ACLs** (`tag:hq-controller`, `tag:hq-worker`) instead of OpenZiti.
+  - **Consequence**: Application code in Hexastack must stay overlay-agnostic — bind to loopback and let the deployment choose the overlay (OpenZiti, zrok, Tailscale, or SSH tunnel). New overlay integrations belong in `adapters/` behind the existing ports; no overlay-specific imports may leak into `domain/` or `ports/`.
+  - **Status**: ADR-008 remains **Accepted** (not superseded); this amendment records that Tailscale is the production-proven overlay for the ecosystem while OpenZiti remains an optional adapter.
 
 ---
 
