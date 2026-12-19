@@ -26,6 +26,10 @@
 | [**ADR-014**](#adr-014-lifecycle-managed-scaffolding-via-copier-and-devcontainers) | Lifecycle-Managed Scaffolding via Copier and Devcontainers | 2026-10-18 (`v0.9.0`) | **Accepted** | Projects scaffolded via Copier retain answers to enable downstream `copier update`. |
 | [**ADR-015**](#adr-015-first-class-microbenchmarking-framework-overhead-regression-governance) | First-Class Microbenchmarking & Framework Overhead Regression Governance | 2026-10-19 (`v0.9.0`) | **Accepted** | Microbenchmarks execute with zero coverage overhead; skipped during normal runs; smoke mode in PRs. |
 | [**ADR-016**](#adr-016-wasm-embedded-edge-execution-profile) | WASM & Embedded Edge Execution Profile | 2026-10-28 (`v0.11.0`) | **Accepted** | Pure-Python zero-C-extension `MicroContainer`, cooperative async, and <1MB footprint on Pyodide/MicroPython. |
+| [**ADR-017**](#adr-017-deduplicated-non-blocking-5xx-operational-alerting-via-notificationport) | Deduplicated Non-Blocking 5xx Operational Alerting via `NotificationPort` | 2026-12-08 (`v0.13.1`) | **Accepted** | Unhandled 5xx responses emit cooldown-deduplicated `BackgroundTask` alerts via `NotificationPort`. |
+| [**ADR-018**](#adr-018-responsive-nicegui-primitives-4-breakpoint-accessibility-opt-in-pwa-offline-fallback) | Responsive NiceGUI Primitives, 4-Breakpoint Accessibility & Opt-In PWA Offline Fallback | 2026-12-13 (`v0.14.1`) | **Accepted** | Responsive UI helpers pass 4-breakpoint `axe-core` E2E matrices; opt-in PWA service worker serves accessible offline fallback. |
+| [**ADR-019**](#adr-019-modularity-ceiling-800-lines-port-injected-logging-get_logger) | Modularity Ceiling (`<= 800` Lines) & Port-Injected Logging (`get_logger`) | 2026-12-15 (`v0.14.3`) | **Accepted** | `src/` modules stay `<= 800` lines; non-domain code resolves loggers via `hexastack_core.adapters.logging.resolver.get_logger`. |
+| [**ADR-020**](#adr-020-fail-closed-github-actions-oidc-jwt-authentication) | Fail-Closed GitHub Actions OIDC JWT Authentication | 2026-12-17 (`v0.14.4`) | **Accepted** | `GitHubActionsOidcAdapter` verifies RS256 JWKS, `iss`, `aud`, `actor_id`, and fails closed when `allowed_repositories` is empty. |
 
 ---
 
@@ -339,6 +343,76 @@
   - `ContainerPort` and `ContextVarPort` protocol conformance unit tests.
   - Scoped sanity checks in `hexastack_core` and `hexastack_cqrs`.
   - Platform simulation tests validating Emscripten, WASI, and MicroPython behavior.
+
+---
+
+### ADR-017: Deduplicated Non-Blocking 5xx Operational Alerting via `NotificationPort`
+
+- **Date & Milestone**: 2026-12-08 (`v0.13.1`, PR #301)
+- **Status**: Accepted
+- **Context & Problem Statement**:
+  Unhandled 5xx errors in FastAPI services often either go unnoticed until users report them or flood incident channels when a failing dependency triggers hundreds of identical exceptions per minute. Synchronous webhook calls inside exception handlers also add tail latency to error responses.
+- **Decision**:
+  Wire optional, cooldown-deduplicated 5xx alerting directly into `hexastack_fastapi.infra.exception_handlers` (`_build_5xx_background_task` and `_dispatch_5xx_alert`) using `NotificationPort` and `alert_cooldown_seconds` / `alert_targets` configuration on `hexastack_fastapi.infra.app`.
+- **The Invariant ("The Why")**:
+  5xx operational alerts must never block the HTTP response path (dispatched via Starlette `BackgroundTask`), must deduplicate repeated identical failures within `alert_cooldown_seconds`, and must degrade safely without masking the original HTTP 500 response if notification delivery fails.
+- **Alternatives Considered & Rejected**:
+  - *Synchronous `httpx` calls in exception handlers*: Rejected because slow or failing alert targets stall client error responses.
+  - *Ad-hoc per-route try/except alerting*: Rejected because it duplicates boilerplate and misses middleware-level failures.
+- **Enforcement Mechanism**:
+  - Unit tests in `packages/hexastack_fastapi/tests/unit/infra/test_exception_handlers.py` and `packages/hexastack_events` Apprise target tests.
+
+---
+
+### ADR-018: Responsive NiceGUI Primitives, 4-Breakpoint Accessibility & Opt-In PWA Offline Fallback
+
+- **Date & Milestone**: 2026-12-13 (`v0.14.1`, PRs #315, #327)
+- **Status**: Accepted
+- **Context & Problem Statement**:
+  NiceGUI dashboards built with fixed-width desktop layouts break on mobile/tablet viewports, and installable PWA dashboards show generic browser error pages when the backend controller is unreachable.
+- **Decision**:
+  Provide reusable responsive NiceGUI primitives, a 4-breakpoint Playwright + `axe-core` E2E accessibility matrix, and an opt-in PWA helper (`packages/hexastack_ui/src/hexastack_ui/adapters/nicegui/pwa.py`) with `render_offline_fallback_html()` and `sw_offline.js` serving a branded, accessible fallback screen when offline or unreachable.
+- **The Invariant ("The Why")**:
+  UI components must remain WCAG 2.1 AA compliant across mobile, tablet, and desktop breakpoints, and offline/unreachable PWA states must render a self-contained accessible retry screen without external network dependencies.
+- **Alternatives Considered & Rejected**:
+  - *Desktop-only layout assumptions*: Rejected because operator consoles and devtools are accessed from mobile/tablet viewports.
+  - *Inline unlinted JavaScript strings*: Rejected in favor of separate lintable static JS templates (`sw_offline.js`, `offline_fallback.js`) populated with JSON-encoded literals.
+- **Enforcement Mechanism**:
+  - 4-breakpoint Playwright + `axe-core` E2E tests and PWA unit tests in `packages/hexastack_ui/tests/`.
+
+---
+
+### ADR-019: Modularity Ceiling (`<= 800` Lines) & Port-Injected Logging (`get_logger`)
+
+- **Date & Milestone**: 2026-12-15 (`v0.14.3`, PR #329)
+- **Status**: Accepted
+- **Context & Problem Statement**:
+  Oversized modules (>800 lines) degrade readability, increase merge conflicts, and inflate AI context windows, while direct `logging.getLogger(...)` calls scattered across adapters and infra bypass Hexastack's `LoggingPort` / DI conventions.
+- **Decision**:
+  Enforce a `<= 800`-line ceiling on `src/**/*.py` modules (backed by `.agents/rules/hexaqual-modularity.md`), split oversized modules with preserved 1:1 unit test parity, and standardize non-domain logger resolution on `hexastack_core.adapters.logging.resolver.get_logger`.
+- **The Invariant ("The Why")**:
+  Production modules remain small and single-purpose (`<= 800` lines), and non-domain logging resolves through the centralized `get_logger` DI helper rather than ad-hoc `logging.getLogger` singletons.
+- **Alternatives Considered & Rejected**:
+  - *Allowing monolithic 1,500+ line UI/handler modules*: Rejected due to cognitive overload and brittle testability.
+- **Enforcement Mechanism**:
+  - `hexaqual parity test` for split module symmetry and `.agents/rules/hexaqual-modularity.md` guardrail.
+
+---
+
+### ADR-020: Fail-Closed GitHub Actions OIDC JWT Authentication
+
+- **Date & Milestone**: 2026-12-17 (`v0.14.4`, PR #332)
+- **Status**: Accepted
+- **Context & Problem Statement**:
+  Passing unverified environment variables (such as `ACTOR_ID` or raw `GITHUB_TOKEN`) from CI runners to backend services allows spoofed identity attribution and risks credential leakage.
+- **Decision**:
+  Introduce `GitHubActionsOidcAdapter` (`packages/hexastack_auth/src/hexastack_auth/adapters/github_oidc.py`, extending `JwksOidcSecurityAdapter`) alongside GitHub Actions OIDC token fetching so downstream services verify RS256 JWKS signatures, `iss`, `aud`, `exp`, `repository`, and `actor_id` claims.
+- **The Invariant ("The Why")**:
+  CI-to-service identity attribution must rely on cryptographically verified short-lived OIDC JWTs and **fail closed** whenever `allowed_repositories` is empty, the token is expired/forged, or the `repository` / `actor_id` claim does not match the allowlist.
+- **Alternatives Considered & Rejected**:
+  - *Trusting `GITHUB_ACTOR` / custom HTTP headers*: Rejected because headers and env vars can be forged without cryptographic proof.
+- **Enforcement Mechanism**:
+  - Negative-control unit tests in `packages/hexastack_auth/tests/unit/adapters/test_github_oidc.py` verifying rejection of empty allowlists, wrong `aud`, expired tokens, and untrusted repositories.
 
 ---
 
