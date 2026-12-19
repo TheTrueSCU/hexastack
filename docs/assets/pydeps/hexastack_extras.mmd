@@ -45,7 +45,6 @@ graph LR
         U_sqlite["[sqlite]"]
         U_structlog["[structlog]"]
         U_textual["[textual]"]
-        U_tools["[tools]"]
         U_ui["[ui]"]
         U_valkey["[valkey]"]
         U_web["[web]"]
@@ -81,7 +80,6 @@ graph LR
     U_all --> P_hexastack_logging
     U_all --> P_hexastack_mcp
     U_all --> P_hexastack_otel
-    U_all --> P_hexastack_tools
     U_all --> P_hexastack_ui
     U_apprise --> P_hexastack_events
     U_auth --> P_hexastack_auth
@@ -128,7 +126,6 @@ graph LR
     U_sqlite --> P_hexastack_db
     U_structlog --> P_hexastack_logging
     U_textual --> P_hexastack_ui
-    U_tools --> P_hexastack_tools
     U_ui --> P_hexastack_ui
     U_valkey --> P_hexastack_core
     U_web --> P_hexastack_fastapi

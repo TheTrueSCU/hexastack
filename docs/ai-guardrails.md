@@ -131,20 +131,22 @@ Hexastack uses [**Hexaqual**](https://github.com/TheTrueSCU/hexaqual) (`hexaqual
 
 ---
 
-## 3. Turnkey Workspace Agent Hub (`.agents/`)
+## 3. Turnkey Workspace Agent Hub (`.agents/` & `AGENTS.md`)
 
-Hexastack provides a structured workspace agent hub located in `.agents/` designed to configure any modern AI pair programming assistant (Antigravity CLI, Cursor, Windsurf, Claude Code, GitHub Copilot) with zero architectural drift:
+Hexastack provides a structured workspace agent hub located in `.agents/` (indexed in `AGENTS.md` and synchronized via `uv run hexaqual agents sync`) designed to configure any modern AI pair programming assistant (Antigravity CLI, Cursor, Windsurf, Claude Code, GitHub Copilot) with zero architectural drift:
 
 - **Agent Rules (`.agents/rules/`)**:
-  - `.agents/rules/hexaqual-boundaries.md`: Enforces hexagonal boundary isolation, test symmetry parity, `__all__` sorting, cognitive complexity $\le 25$, and side-effect free test assertions.
-  - `.agents/rules/graphify.md`: Mandates knowledge graph querying (`graphify query`, `graphify path`, `graphify explain`) prior to answering architectural questions, and incremental synchronization (`graphify update .`) following code modifications.
+  - Universal `hexaqual-*` rules (covering hexagonal boundaries, docstrings, documentation sync, hermetic testing, modularity `<= 800` lines, OpenSSF security, property testing, re-anchoring, test parity, typing, and workspace conventions).
+  - Repo-specific rules: `.agents/rules/graphify.md` (AST knowledge graph navigation and `graphify update .` sync) and `.agents/rules/hexastack-accessibility.md` (WCAG 2.1 AA accessibility invariants for `hexastack-ui` and `hexastack-fastapi`).
 
 - **Agent Workflows (`.agents/workflows/`)**:
-  - `.agents/workflows/hexaqual-pre-commit.md`: Standardized pre-commit quality check pipeline (`uv run hexaqual sanity -a --skip-tests`) run before committing code.
-  - `.agents/workflows/graphify.md`: Step-by-step workflow for updating the AST knowledge graph, verifying graph health, and re-exporting visualization artifacts.
+  - Standardized SDLC workflows (`hexaqual-pre-commit.md`, `hexaqual-pre-push.md`, `hexaqual-pre-release.md`, `hexaqual-mutation.md`, `hexaqual-openssf.md`, `hexaqual-scaffold-unit.md`, `hexaqual-sync.md`, plus `graphify.md`, `hexastack-accessibility.md`, `hexastack-qual-mcp.md`).
 
-- **Local Memory Integration (`GEMINI.md`)**:
-  - `GEMINI.md` is symlinked directly to this document (`docs/ai-guardrails.md`) and added to `.git/info/exclude` to provide deep contextual anchoring without repo clutter.
+- **Agent Skills (`.agents/skills/`)**:
+  - Colocated AST/audit helpers (`hexaqual_audit_complexity.py`, `hexaqual_audit_docstrings.py`, `hexaqual_audit_lazy_imports.py`, `hexaqual_scaffold_test_parity.py`).
+
+- **Root Memory Context (`GEMINI.md`)**:
+  - `GEMINI.md` lives at the repository root as a concise, committed summary of Hexastack's core invariants and everyday verification commands, pointing here for the full reference.
 
 ---
 
