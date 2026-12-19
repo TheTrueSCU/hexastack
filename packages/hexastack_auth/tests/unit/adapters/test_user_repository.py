@@ -43,7 +43,8 @@ def test_in_memory_user_repository_crud():
     assert repo.get_by_id(user.id) is None
     assert repo.get_by_email("test@example.com") is None
     assert repo.get_by_oauth("github", "gh-77") is None
-    assert repo.delete("non-existent") is False
+    not_deleted = repo.delete("non-existent")
+    assert not_deleted is False
 
 
 async def test_in_memory_user_repository_async():

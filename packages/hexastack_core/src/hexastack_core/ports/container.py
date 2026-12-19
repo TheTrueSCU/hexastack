@@ -9,10 +9,7 @@ Notes/Architectural Intent:
 
 from __future__ import annotations
 
-from typing import Any, Protocol, TypeVar, overload, runtime_checkable
-
-T = TypeVar("T")
-R = TypeVar("R")
+from typing import Any, Protocol, overload, runtime_checkable
 
 
 @runtime_checkable
@@ -38,7 +35,6 @@ class ContainerPort(Protocol):
         Returns:
             Container instance for chaining.
         """
-        ...
 
     def add_singleton(
         self,
@@ -54,7 +50,6 @@ class ContainerPort(Protocol):
         Returns:
             Container instance for chaining.
         """
-        ...
 
     def add_transient(
         self,
@@ -70,7 +65,6 @@ class ContainerPort(Protocol):
         Returns:
             Container instance for chaining.
         """
-        ...
 
     def add_scoped(
         self,
@@ -86,7 +80,6 @@ class ContainerPort(Protocol):
         Returns:
             Container instance for chaining.
         """
-        ...
 
     def register(
         self,
@@ -101,13 +94,14 @@ class ContainerPort(Protocol):
             args: Positional factory arguments.
             kwargs: Keyword factory arguments.
         """
-        ...
 
     @overload
-    def resolve[R](self, obj_type: type[R], *args: Any, **kwargs: Any) -> R: ...
+    def resolve[R](self, obj_type: type[R], *args: Any, **kwargs: Any) -> R:
+        pass
 
     @overload
-    def resolve(self, obj_type: str, *args: Any, **kwargs: Any) -> Any: ...
+    def resolve(self, obj_type: str, *args: Any, **kwargs: Any) -> Any:
+        pass
 
     def resolve(
         self,
@@ -125,7 +119,6 @@ class ContainerPort(Protocol):
         Returns:
             Activated service instance.
         """
-        ...
 
     def build_provider(self) -> Any:
         """Build and return the activated service provider.
@@ -133,7 +126,6 @@ class ContainerPort(Protocol):
         Returns:
             Service provider instance.
         """
-        ...
 
     def __contains__(self, item: Any, /) -> bool:
         """Check if a service or interface is registered.
@@ -144,7 +136,6 @@ class ContainerPort(Protocol):
         Returns:
             True if configured, False otherwise.
         """
-        ...
 
 
 __all__ = [

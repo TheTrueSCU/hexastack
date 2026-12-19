@@ -9,9 +9,7 @@ Notes/Architectural Intent:
 
 from __future__ import annotations
 
-from typing import Any, Protocol, TypeVar, runtime_checkable
-
-T = TypeVar("T")
+from typing import Any, Protocol, runtime_checkable
 
 
 @runtime_checkable
@@ -25,7 +23,6 @@ class TokenPort[T](Protocol):
     @property
     def old_value(self) -> T | None:
         """Prior value held by the context variable."""
-        ...
 
 
 @runtime_checkable
@@ -40,19 +37,15 @@ class ContextVarPort[T](Protocol):
     @property
     def name(self) -> str:
         """Name of the context variable."""
-        ...
 
     def get(self, default: T | None = None) -> T | None:
         """Retrieve the current value of the context variable."""
-        ...
 
     def set(self, value: T) -> Any:
         """Set a new value for the context variable and return a reset token."""
-        ...
 
     def reset(self, token: Any) -> None:
         """Reset the context variable to its state prior to the corresponding set call."""
-        ...
 
 
 __all__ = [

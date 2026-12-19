@@ -9,6 +9,7 @@ Notes/Architectural Intent:
 
 from __future__ import annotations
 
+import contextlib
 import gc
 import sys
 from enum import StrEnum
@@ -116,13 +117,11 @@ def get_memory_footprint() -> dict[str, Any]:
     if hasattr(gc, "get_count"):
         stats["gc_count"] = gc.get_count()
 
-    try:
+    with contextlib.suppress(ImportError, AttributeError):
         import resource
 
         usage = resource.getrusage(resource.RUSAGE_SELF)
         stats["max_rss_kb"] = usage.ru_maxrss
-    except (ImportError, AttributeError):
-        pass
 
     return stats
 

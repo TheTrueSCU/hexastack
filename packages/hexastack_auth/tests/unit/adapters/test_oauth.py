@@ -1,6 +1,7 @@
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
+from urllib.parse import urlparse
 
 import jwt
 import pytest
@@ -21,7 +22,7 @@ def test_google_oauth_provider_url():
     url = provider.get_authorization_url(
         state="state123", redirect_uri="http://localhost/cb"
     )
-    assert "accounts.google.com" in url
+    assert urlparse(url).netloc == "accounts.google.com"
     assert "client_id=google-id" in url
     assert "state=state123" in url
     assert "openid" in url
