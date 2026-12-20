@@ -7,9 +7,9 @@ Notes/Architectural Intent:
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
-
 from hexastack_core.adapters.logging import get_logger
+from hexastack_core.infra.bootstrap import BootstrapContext
+from hexastack_core.infra.registries.config import ConfigRegistry
 from hexastack_core.ports.bootstrap import BootstrapperPort
 from hexastack_core.ports.logging import LoggingPort
 from hexastack_cqrs.ports.buses import EventBusPort
@@ -28,12 +28,8 @@ from hexastack_qual.ports.auditor import QualityAuditorPort
 from hexastack_qual.ports.diagnostics import PrDiagnosticPort
 from hexastack_qual.ports.mutator import MutationInspectorPort
 
-if TYPE_CHECKING:
-    from hexastack_core.infra.bootstrap import BootstrapContext
-    from hexastack_core.infra.registries.config import ConfigRegistry
 
-
-class QualBootstrapper(BootstrapperPort):
+class QualBootstrapper(BootstrapperPort[BootstrapContext, ConfigRegistry]):
     """Bootstrap extension configuring quality and governance runtime.
 
     Notes/Architectural Intent:

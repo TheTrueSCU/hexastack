@@ -44,7 +44,7 @@ class DatabaseBootstrapResult:
     vector_store: Any = None
 
 
-class DatabaseBootstrapper(BootstrapperPort):
+class DatabaseBootstrapper(BootstrapperPort[BootstrapContext, ConfigRegistry]):
     """Bootstrap extension initializing SQLAlchemy engines, sessions, and UnitOfWork.
 
     Notes/Architectural Intent:

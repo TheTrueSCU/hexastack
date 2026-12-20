@@ -1,9 +1,14 @@
+from typing import TYPE_CHECKING, cast
+
 from strawberry.types import Info
 
 from hexastack_core.domain.command import Command
 from hexastack_core.domain.query import Query
 from hexastack_graphql.domain.context import GraphQLContext
 from hexastack_graphql.domain.exceptions import GraphQLError
+
+if TYPE_CHECKING:
+    from hexastack_cqrs.ports.buses import CommandBusPort, QueryBusPort
 
 __all__ = [
     "dispatch_command",
@@ -37,7 +42,7 @@ def dispatch_command[T](
             "CommandBusPort is not available in GraphQLContext. "
             "Ensure hexastack-cqrs is configured."
         )
-    return bus.dispatch(command)  # type: ignore[no-any-return]
+    return cast("T", cast("CommandBusPort", bus).dispatch(command))
 
 
 def dispatch_query[T](
@@ -66,4 +71,4 @@ def dispatch_query[T](
             "QueryBusPort is not available in GraphQLContext. "
             "Ensure hexastack-cqrs is configured."
         )
-    return bus.dispatch(query)  # type: ignore[no-any-return]
+    return cast("T", cast("QueryBusPort", bus).dispatch(query))

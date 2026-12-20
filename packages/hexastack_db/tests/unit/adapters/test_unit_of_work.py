@@ -270,18 +270,15 @@ def test_uow_multi_repository_partial_failure_atomic_rollback():
         s.commit()
 
     uow = SqlAlchemyUnitOfWork(session_factory=session_factory)
-    try:
-        with uow:
-            # 1. Modify TaskRecord (Entity 1 / Repository 1)
-            uow.session.add(TaskRecord(title="Task under transaction"))
-            uow.session.flush()
+    with pytest.raises(IntegrityError), uow:
+        # 1. Modify TaskRecord (Entity 1 / Repository 1)
+        uow.session.add(TaskRecord(title="Task under transaction"))
+        uow.session.flush()
 
-            # 2. Modify ProjectRecord (Entity 2 / Repository 2) with duplicate name, triggering unique violation
-            uow.session.add(ProjectRecord(name="alpha"))
-            uow.session.flush()
-            uow.commit()
-    except Exception:
-        pass  # Expected partial failure
+        # 2. Modify ProjectRecord (Entity 2 / Repository 2) with duplicate name, triggering unique violation
+        uow.session.add(ProjectRecord(name="alpha"))
+        uow.session.flush()
+        uow.commit()
 
     # Invariant: Neither TaskRecord nor second ProjectRecord was committed!
     with session_factory() as s:

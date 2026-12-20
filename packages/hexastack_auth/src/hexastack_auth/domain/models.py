@@ -1,6 +1,5 @@
 from collections.abc import Collection
 from dataclasses import dataclass, field
-from typing import Any
 
 
 @dataclass(frozen=True, slots=True)
@@ -17,7 +16,7 @@ class Identity:
     roles: frozenset[str] = field(default_factory=frozenset)
     permissions: frozenset[str] = field(default_factory=frozenset)
     tenant_id: str | None = None
-    claims: dict[str, Any] = field(default_factory=dict)
+    claims: dict[str, object] = field(default_factory=dict)
     is_authenticated: bool = True
 
     def has_all_permissions(self, permissions: Collection[str]) -> bool:
@@ -100,7 +99,7 @@ class AnonymousIdentity(Identity):
     roles: frozenset[str] = field(default_factory=frozenset)
     permissions: frozenset[str] = field(default_factory=frozenset)
     tenant_id: str | None = None
-    claims: dict[str, Any] = field(default_factory=dict)
+    claims: dict[str, object] = field(default_factory=dict)
     is_authenticated: bool = False
 
 
@@ -119,7 +118,7 @@ class TokenPayload:
     tenant_id: str | None = None
     issued_at: int | None = None
     expires_at: int | None = None
-    custom_claims: dict[str, Any] = field(default_factory=dict)
+    custom_claims: dict[str, object] = field(default_factory=dict)
 
 
 __all__ = [

@@ -7,7 +7,6 @@ Notes/Architectural Intent:
 """
 
 from datetime import datetime
-from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -63,7 +62,7 @@ class WorkflowExecutionResult(BaseModel):
         default_factory=tuple,
         description="Names of steps that encountered permanent errors.",
     )
-    outputs: dict[str, Any] = Field(
+    outputs: dict[str, object] = Field(
         default_factory=dict,
         description="Outputs produced by terminal or completed steps.",
     )

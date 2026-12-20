@@ -261,10 +261,9 @@ class KafkaDistributedEventBus(DistributedEventBusPort):
     def close(self) -> None:
         """Synchronously disconnect and shutdown background event loop."""
         try:
-            self._run(self.disconnect())
-        except Exception:
             # Suppress errors during best-effort synchronous shutdown
-            pass
+            with contextlib.suppress(Exception):
+                self._run(self.disconnect())
         finally:
             if self._loop.is_running():
                 self._loop.call_soon_threadsafe(self._loop.stop)

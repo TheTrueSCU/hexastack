@@ -202,7 +202,6 @@ ignore = [
     "S104",   # Possible binding to all interfaces (standard for containerized servers)
     "S106",   # Possible hardcoded password argument (mock/dev defaults)
     "S108",   # Probable insecure usage of temp directory (fine in tests/mock settings)
-    "S110",   # try-except-pass detected (intentional silent fallback blocks)
     "S603",   # Subprocess call with dynamic inputs (already verified safe with shell=False)
     "S607",   # Starting process with partial path (required for portable git CLI execution)
     "UP040",  # Type alias uses TypeAlias instead of type keyword (required for mutmut/parso parser compatibility)

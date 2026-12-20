@@ -33,6 +33,7 @@ def test_msgspec_json_roundtrip():
     # 3. Decoding
     decoded = decode_cloudevent_bytes(raw_bytes)
     assert decoded["id"] == "evt-12345"
+    assert isinstance(decoded["data"], dict)
     assert decoded["data"]["amount"] == 149.99
     assert decoded["correlationid"] == "corr-abc-99"
 
@@ -57,6 +58,7 @@ def test_msgspec_msgpack_roundtrip():
     # 3. Binary MessagePack decoding
     decoded = decode_cloudevent_msgpack(msgpack_bytes)
     assert decoded["id"] == "evt-msgpack-1"
+    assert isinstance(decoded["data"], dict)
     assert decoded["data"]["payment_id"] == "pay-777"
     assert decoded["data"]["status"] == "settled"
 

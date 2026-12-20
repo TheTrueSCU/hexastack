@@ -19,7 +19,7 @@ __all__ = [
 ]
 
 
-class FlowBootstrapper(BootstrapperPort):
+class FlowBootstrapper(BootstrapperPort[BootstrapContext, ConfigRegistry]):
     """Bootstrap extension configuring workflow orchestration runtime.
 
     Notes/Architectural Intent:

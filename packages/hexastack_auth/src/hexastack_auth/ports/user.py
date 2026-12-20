@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import secrets
 from abc import ABC, abstractmethod
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from hexastack_auth.domain.oidc import (
     OAuthAuthorizationRequest,
@@ -273,7 +273,7 @@ class OAuthProviderPort(ABC):
         code_verifier: str | None = None
         code_challenge: str | None = None
         code_challenge_method: str | None = None
-        extra_kwargs: dict[str, Any] = {}
+        extra_kwargs: dict[str, str | None] = {}
 
         if use_pkce:
             pkce_pair = generate_pkce_pair()

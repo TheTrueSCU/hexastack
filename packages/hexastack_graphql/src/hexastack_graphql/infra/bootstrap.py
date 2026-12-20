@@ -25,7 +25,7 @@ class GraphQLBootstrapResult:
     router: Any | None = None
 
 
-class GraphQLBootstrapper(BootstrapperPort):
+class GraphQLBootstrapper(BootstrapperPort[BootstrapContext, ConfigRegistry]):
     """Bootstrap extension compiling Strawberry schema and mounting FastAPI router.
 
     Notes/Architectural Intent:

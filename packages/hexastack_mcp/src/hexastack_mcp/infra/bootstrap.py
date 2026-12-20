@@ -27,7 +27,7 @@ class McpBootstrapResult:
     registry: McpServerRegistry
 
 
-class McpBootstrapper(BootstrapperPort):
+class McpBootstrapper(BootstrapperPort[BootstrapContext, ConfigRegistry]):
     """Bootstrap extension configuring Anthropic Model Context Protocol (MCP) server.
 
     Notes/Architectural Intent:

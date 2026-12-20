@@ -8,7 +8,6 @@ Notes/Architectural Intent:
 """
 
 from datetime import datetime
-from typing import Any
 
 from pydantic import Field
 
@@ -48,7 +47,7 @@ class WorkflowStepCompletedEvent(Event):
     step_name: str = Field(description="Name of the completed step.")
     attempt_number: int = Field(description="Attempt count that succeeded.")
     duration_seconds: float = Field(description="Execution duration in seconds.")
-    output_summary: dict[str, Any] = Field(
+    output_summary: dict[str, object] = Field(
         default_factory=dict,
         description="Key output fields or metadata produced by step.",
     )

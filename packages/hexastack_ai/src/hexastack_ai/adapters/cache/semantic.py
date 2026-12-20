@@ -76,7 +76,7 @@ class SemanticVectorCache(SemanticCachePort):
                 continue
 
             expires_at = meta.get("expires_at")
-            if expires_at is not None and time.time() > expires_at:
+            if isinstance(expires_at, (int, float)) and time.time() > expires_at:
                 self._memory.delete(match.entry.id)
                 continue
 
@@ -185,7 +185,7 @@ class AsyncSemanticVectorCache(AsyncSemanticCachePort):
                 continue
 
             expires_at = meta.get("expires_at")
-            if expires_at is not None and time.time() > expires_at:
+            if isinstance(expires_at, (int, float)) and time.time() > expires_at:
                 await self._memory.delete(match.entry.id)
                 continue
 

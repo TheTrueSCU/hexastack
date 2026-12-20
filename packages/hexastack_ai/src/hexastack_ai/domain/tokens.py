@@ -8,7 +8,7 @@ Notes/Architectural Intent:
 
 from __future__ import annotations
 
-from typing import Any, Literal
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -31,18 +31,18 @@ class ChatMessage(BaseModel):
         default=None,
         description="Optional name identifier for tool calls or participants.",
     )
-    metadata: dict[str, Any] = Field(
+    metadata: dict[str, object] = Field(
         default_factory=dict,
         description="Arbitrary metadata annotations attached to this turn.",
     )
 
-    def to_dict(self) -> dict[str, Any]:
+    def to_dict(self) -> dict[str, object]:
         """Convert message to dictionary compatible with LLM provider APIs.
 
         Returns:
             Dictionary containing role and content (and name if specified).
         """
-        payload: dict[str, Any] = {"role": self.role, "content": self.content}
+        payload: dict[str, object] = {"role": self.role, "content": self.content}
         if self.name is not None:
             payload["name"] = self.name
         return payload

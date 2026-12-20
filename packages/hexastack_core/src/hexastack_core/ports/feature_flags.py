@@ -1,5 +1,5 @@
 from collections.abc import Mapping
-from typing import Any, Protocol, runtime_checkable
+from typing import Protocol, runtime_checkable
 
 from hexastack_core.domain.feature_flags import (
     EvaluationContext,
@@ -88,9 +88,9 @@ class FeatureFlagPort(Protocol):
     def get_object_value(
         self,
         flag_key: str,
-        default: Mapping[str, Any],
+        default: Mapping[str, object],
         context: EvaluationContext | None = None,
-    ) -> Mapping[str, Any]:
+    ) -> Mapping[str, object]:
         """Evaluate a structured JSON/dictionary feature flag.
 
         Args:

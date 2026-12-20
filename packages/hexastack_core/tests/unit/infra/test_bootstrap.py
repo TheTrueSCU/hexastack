@@ -6,7 +6,7 @@ from hexastack_core.infra.registries.config import ConfigRegistry
 from hexastack_core.ports.bootstrap import BootstrapperPort
 
 
-class ExtensionA(BootstrapperPort):
+class ExtensionA(BootstrapperPort[BootstrapContext, ConfigRegistry]):
     name = "ext_a"
     order = 10
 
@@ -22,7 +22,7 @@ class ExtensionA(BootstrapperPort):
         self.config_registered = True
 
 
-class ExtensionB(BootstrapperPort):
+class ExtensionB(BootstrapperPort[BootstrapContext, ConfigRegistry]):
     name = "ext_b"
     order = 20
 
@@ -87,7 +87,7 @@ def test_core_bootstrap_with_config_file(tmp_path):
 
     visitors_called = []
 
-    class VisitorExtension(BootstrapperPort):
+    class VisitorExtension(BootstrapperPort[BootstrapContext, ConfigRegistry]):
         name = "visitor_ext"
 
         def configure(self, context: BootstrapContext) -> None:

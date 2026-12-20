@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from typing import Any, Literal
+from typing import Literal
 from uuid import uuid4
 
 from hexastack_auth.domain.models import Identity
@@ -51,7 +51,7 @@ class OAuthUserInfo:
     email: str
     name: str | None = None
     avatar_url: str | None = None
-    claims: dict[str, Any] = field(default_factory=dict)
+    claims: dict[str, object] = field(default_factory=dict)
 
 
 @dataclass(frozen=True, slots=True)

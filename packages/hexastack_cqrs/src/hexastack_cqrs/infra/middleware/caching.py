@@ -157,7 +157,12 @@ class QueryCachingMiddleware:
         for tag_template in tags:
             tag = self._render_tag(tag_template, instance)
             tag_key = f"tag:{tag}"
-            existing: set[str] = set(sync_cache.get(tag_key) or [])
+            raw_existing = sync_cache.get(tag_key)
+            existing: set[str] = (
+                set(cast("list[str]", raw_existing))
+                if isinstance(raw_existing, list)
+                else set()
+            )
             existing.add(cache_key)
             sync_cache.set(tag_key, list(existing))
 
@@ -168,7 +173,12 @@ class QueryCachingMiddleware:
         for tag_template in tags:
             tag = self._render_tag(tag_template, instance)
             tag_key = f"tag:{tag}"
-            existing: set[str] = set(await async_cache.get_async(tag_key) or [])
+            raw_existing = await async_cache.get_async(tag_key)
+            existing: set[str] = (
+                set(cast("list[str]", raw_existing))
+                if isinstance(raw_existing, list)
+                else set()
+            )
             existing.add(cache_key)
             await async_cache.set_async(tag_key, list(existing))
 
@@ -236,9 +246,9 @@ class CommandCacheInvalidationMiddleware:
             tag = QueryCachingMiddleware._render_tag(tag_template, instance)
             tag_key = f"tag:{tag}"
             keys_to_delete = self._cache.get(tag_key)
-            if keys_to_delete:
+            if isinstance(keys_to_delete, list):
                 for k in keys_to_delete:
-                    self._cache.delete(k)
+                    self._cache.delete(str(k))
                 self._cache.delete(tag_key)
 
     async def _invalidate_tags_async(
@@ -250,7 +260,7 @@ class CommandCacheInvalidationMiddleware:
             tag = QueryCachingMiddleware._render_tag(tag_template, instance)
             tag_key = f"tag:{tag}"
             keys_to_delete = await self._cache.get_async(tag_key)
-            if keys_to_delete:
+            if isinstance(keys_to_delete, list):
                 for k in keys_to_delete:
-                    await self._cache.delete_async(k)
+                    await self._cache.delete_async(str(k))
                 await self._cache.delete_async(tag_key)

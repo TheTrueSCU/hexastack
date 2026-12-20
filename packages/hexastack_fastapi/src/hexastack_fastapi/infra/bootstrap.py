@@ -11,7 +11,7 @@ from hexastack_fastapi.infra.config import (
 )
 
 
-class FastApiBootstrapper(BootstrapperPort):
+class FastApiBootstrapper(BootstrapperPort[BootstrapContext, ConfigRegistry]):
     """Bootstrap extension configuring FastAPI web presentation layer.
 
     Notes/Architectural Intent:

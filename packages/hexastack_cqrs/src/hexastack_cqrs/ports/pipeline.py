@@ -1,5 +1,4 @@
 from abc import ABC, abstractmethod
-from typing import Any
 
 from hexastack_core.domain import Command, Generic, Query
 
@@ -18,7 +17,7 @@ class ExecutionPipelinePort(ABC):
         self,
         instance: Generic,
         output_format: str | None = None,
-    ) -> Any:
+    ) -> object:
         """Execute a Generic instance by routing to the appropriate bus and presenting output.
 
         Args:
@@ -36,9 +35,9 @@ class ExecutionPipelinePort(ABC):
     def execute_by_name(
         self,
         name: str,
-        payload: dict[str, Any],
+        payload: dict[str, object],
         output_format: str | None = None,
-    ) -> Any:
+    ) -> object:
         """Instantiate and execute a registered Command or Query by string name and payload.
 
         Args:
@@ -57,7 +56,7 @@ class ExecutionPipelinePort(ABC):
         self,
         instance: Generic,
         output_format: str | None = None,
-    ) -> Any:
+    ) -> object:
         """Asynchronously execute a Generic instance without blocking the active event loop.
 
         Args:
@@ -81,9 +80,9 @@ class ExecutionPipelinePort(ABC):
     async def execute_by_name_async(
         self,
         name: str,
-        payload: dict[str, Any],
+        payload: dict[str, object],
         output_format: str | None = None,
-    ) -> Any:
+    ) -> object:
         """Asynchronously instantiate and execute a registered Command or Query.
 
         Args:
@@ -112,7 +111,7 @@ class ExecutionPipelinePort(ABC):
         """
 
     @abstractmethod
-    def get_registered_queries(self) -> dict[str, type[Query[Any]]]:
+    def get_registered_queries(self) -> dict[str, type[Query[object]]]:
         """Return a mapping of registered query names to their query classes.
 
         Returns:

@@ -9,7 +9,7 @@ Notes/Architectural Intent:
 
 from __future__ import annotations
 
-from typing import Any, Protocol, overload, runtime_checkable
+from typing import Protocol, overload, runtime_checkable
 
 
 @runtime_checkable
@@ -23,9 +23,9 @@ class ContainerPort(Protocol):
 
     def add_instance(
         self,
-        instance: Any,
+        instance: object,
         declared_class: type | None = None,
-    ) -> Any:
+    ) -> object:
         """Register a pre-constructed instance into the container.
 
         Args:
@@ -38,9 +38,9 @@ class ContainerPort(Protocol):
 
     def add_singleton(
         self,
-        base_type: Any,
-        concrete_type: Any = None,
-    ) -> Any:
+        base_type: type,
+        concrete_type: type | None = None,
+    ) -> object:
         """Register a singleton service resolved once and memoized.
 
         Args:
@@ -53,9 +53,9 @@ class ContainerPort(Protocol):
 
     def add_transient(
         self,
-        base_type: Any,
-        concrete_type: Any = None,
-    ) -> Any:
+        base_type: type,
+        concrete_type: type | None = None,
+    ) -> object:
         """Register a transient service freshly instantiated on every resolve.
 
         Args:
@@ -68,9 +68,9 @@ class ContainerPort(Protocol):
 
     def add_scoped(
         self,
-        base_type: Any,
-        concrete_type: Any = None,
-    ) -> Any:
+        base_type: type,
+        concrete_type: type | None = None,
+    ) -> object:
         """Register a scoped service.
 
         Args:
@@ -84,9 +84,9 @@ class ContainerPort(Protocol):
     def register(
         self,
         obj_type: type | str,
-        *args: Any,
-        **kwargs: Any,
-    ) -> Any:
+        *args: object,
+        **kwargs: object,
+    ) -> object:
         """Register a service conforming to container protocols.
 
         Args:
@@ -96,19 +96,19 @@ class ContainerPort(Protocol):
         """
 
     @overload
-    def resolve[R](self, obj_type: type[R], *args: Any, **kwargs: Any) -> R:
+    def resolve[R](self, obj_type: type[R], *args: object, **kwargs: object) -> R:
         pass
 
     @overload
-    def resolve(self, obj_type: str, *args: Any, **kwargs: Any) -> Any:
+    def resolve(self, obj_type: str, *args: object, **kwargs: object) -> object:
         pass
 
     def resolve(
         self,
-        obj_type: Any,
-        *args: Any,
-        **kwargs: Any,
-    ) -> Any:
+        obj_type: object,
+        *args: object,
+        **kwargs: object,
+    ) -> object:
         """Resolve and return an instance of the requested service type or key.
 
         Args:
@@ -120,14 +120,14 @@ class ContainerPort(Protocol):
             Activated service instance.
         """
 
-    def build_provider(self) -> Any:
+    def build_provider(self) -> object:
         """Build and return the activated service provider.
 
         Returns:
             Service provider instance.
         """
 
-    def __contains__(self, item: Any, /) -> bool:
+    def __contains__(self, item: object, /) -> bool:
         """Check if a service or interface is registered.
 
         Args:

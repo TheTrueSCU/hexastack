@@ -1,5 +1,4 @@
 from abc import ABC, abstractmethod
-from typing import Any
 
 
 class CachePort(ABC):
@@ -26,7 +25,7 @@ class CachePort(ABC):
         """
 
     @abstractmethod
-    def get(self, key: str, default: Any = None) -> Any:
+    def get(self, key: str, default: object = None) -> object:
         """Retrieve a cached value by key.
 
         Args:
@@ -49,7 +48,7 @@ class CachePort(ABC):
         """
 
     @abstractmethod
-    def set(self, key: str, value: Any, ttl_seconds: float | None = None) -> None:
+    def set(self, key: str, value: object, ttl_seconds: float | None = None) -> None:
         """Store a key-value pair in cache with optional TTL expiration.
 
         Args:
@@ -71,7 +70,7 @@ class AsyncCachePort(ABC):
         """Asynchronously delete a cached key."""
 
     @abstractmethod
-    async def get_async(self, key: str, default: Any = None) -> Any:
+    async def get_async(self, key: str, default: object = None) -> object:
         """Asynchronously retrieve a cached value by key."""
 
     @abstractmethod
@@ -80,7 +79,7 @@ class AsyncCachePort(ABC):
 
     @abstractmethod
     async def set_async(
-        self, key: str, value: Any, ttl_seconds: float | None = None
+        self, key: str, value: object, ttl_seconds: float | None = None
     ) -> None:
         """Asynchronously store a key-value pair in cache."""
 

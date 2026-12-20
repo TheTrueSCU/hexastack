@@ -9,6 +9,7 @@ Notes/Architectural Intent:
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import io
 import time
 from typing import TYPE_CHECKING, Any, cast
@@ -103,7 +104,8 @@ class PolarsColumnarAdapter(PolarsProjectionPort):
 
         # 2. Check if connectorx URI streaming is viable
         if self.enable_connectorx and self.connection_uri and params is None:
-            try:
+            # Fall back gracefully to standard driver if connectorx cannot handle dialect
+            with contextlib.suppress(Exception):
                 import connectorx  # noqa: F401
 
                 return pl_mod.read_database_uri(
@@ -111,9 +113,6 @@ class PolarsColumnarAdapter(PolarsProjectionPort):
                     uri=self.connection_uri,
                     engine="connectorx",
                 )
-            except Exception:
-                # Fall back gracefully to standard driver if connectorx cannot handle dialect
-                pass
 
         # 3. Standard SQLAlchemy / database connection projection
         target = self.engine_or_connection or self.connection_uri

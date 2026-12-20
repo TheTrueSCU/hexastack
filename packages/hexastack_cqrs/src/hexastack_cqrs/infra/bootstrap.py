@@ -76,7 +76,7 @@ class CqrsBootstrapResult:
     query_registry: QueryRegistry
 
 
-class CqrsBootstrapper(BootstrapperPort):
+class CqrsBootstrapper(BootstrapperPort[BootstrapContext, ConfigRegistry]):
     """Bootstrap extension configuring CQRS buses, middleware pipeline, and autodiscovery.
 
     Notes/Architectural Intent:

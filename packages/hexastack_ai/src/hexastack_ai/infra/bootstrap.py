@@ -16,7 +16,7 @@ class AiBootstrapResult:
     llm_provider: LlmProviderPort
 
 
-class AiBootstrapper(BootstrapperPort):
+class AiBootstrapper(BootstrapperPort[BootstrapContext, ConfigRegistry]):
     """Bootstrap extension initializing LLM provider and agent integration.
 
     Notes/Architectural Intent:

@@ -1,7 +1,6 @@
 from abc import ABC, abstractmethod
 from collections.abc import Generator
 from contextlib import contextmanager
-from typing import Any
 
 from hexastack_otel.domain.context import SpanContext
 
@@ -26,7 +25,7 @@ class SpanPort(ABC):
         """
 
     @abstractmethod
-    def set_attribute(self, key: str, value: Any) -> None:
+    def set_attribute(self, key: str, value: object) -> None:
         """Set a single key-value attribute on the span.
 
         Args:
@@ -35,7 +34,7 @@ class SpanPort(ABC):
         """
 
     @abstractmethod
-    def set_attributes(self, attributes: dict[str, Any]) -> None:
+    def set_attributes(self, attributes: dict[str, object]) -> None:
         """Set multiple attributes on the span in a single call.
 
         Args:
@@ -93,7 +92,7 @@ class TracingPort(ABC):
         self,
         name: str,
         *,
-        attributes: dict[str, Any] | None = None,
+        attributes: dict[str, object] | None = None,
         parent_context: SpanContext | None = None,
     ) -> SpanPort:
         """Start a new telemetry span.
@@ -113,7 +112,7 @@ class TracingPort(ABC):
         self,
         name: str,
         *,
-        attributes: dict[str, Any] | None = None,
+        attributes: dict[str, object] | None = None,
     ) -> Generator[SpanPort]:
         """Context manager creating a scoped span that automatically ends on exit.
 

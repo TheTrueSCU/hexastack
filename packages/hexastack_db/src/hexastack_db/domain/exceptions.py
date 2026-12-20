@@ -1,5 +1,3 @@
-from typing import Any
-
 from hexastack_core.domain.exceptions import HexastackError
 
 
@@ -46,7 +44,7 @@ class EntityNotFoundError(DatabaseError):
         Provides clear diagnostic messaging when looking up nonexistent records.
     """
 
-    def __init__(self, entity_cls: type[Any], entity_id: Any) -> None:
+    def __init__(self, entity_cls: type[object], entity_id: object) -> None:
         """Initialize exception with entity type and missing ID.
 
         Args:

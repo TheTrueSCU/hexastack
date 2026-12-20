@@ -1,6 +1,5 @@
 from abc import abstractmethod
 from collections.abc import Callable
-from typing import Any
 
 from hexastack_core.domain import Event
 from hexastack_cqrs.ports.buses import EventBusPort
@@ -27,7 +26,7 @@ class DistributedEventBusPort(EventBusPort):
     def subscribe(
         self,
         event_type: str,
-        handler: Callable[[Event], Any],
+        handler: Callable[[Event], object],
     ) -> None:
         """Subscribe a handler callback to a specific distributed event type.
 

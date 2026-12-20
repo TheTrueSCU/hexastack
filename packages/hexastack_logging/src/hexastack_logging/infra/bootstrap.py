@@ -12,7 +12,7 @@ from hexastack_logging.infra.config import (
 )
 
 
-class LoggingBootstrapper(BootstrapperPort):
+class LoggingBootstrapper(BootstrapperPort[BootstrapContext, ConfigRegistry]):
     """Bootstrap extension initializing logging configuration and LoggingPort adapter.
 
     Notes/Architectural Intent:

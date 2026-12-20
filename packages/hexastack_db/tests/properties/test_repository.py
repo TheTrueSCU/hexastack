@@ -175,7 +175,7 @@ def test_hypothesis_vector_adapter_storage_and_ordering_invariants(
     valid_records = []
     for vid, emb_raw, meta in records:
         emb = (emb_raw[:dim] + [0.0] * dim)[:dim]  # normalize to dim
-        adapter.upsert(vid, emb, meta)
+        adapter.upsert(vid, emb, dict(meta))
         valid_records.append((vid, emb, meta))
 
     # 2. Get verification
@@ -189,7 +189,7 @@ def test_hypothesis_vector_adapter_storage_and_ordering_invariants(
     # 3. Search ordering invariant: results must be monotonically non-increasing by score
     query_vec = [1.0] * dim
     results = adapter.search(query_vec, limit=len(valid_records))
-    scores = [r["_score"] for r in results]
+    scores = [float(str(r["_score"])) for r in results]
     for i in range(len(scores) - 1):
         assert scores[i] >= scores[i + 1]
 

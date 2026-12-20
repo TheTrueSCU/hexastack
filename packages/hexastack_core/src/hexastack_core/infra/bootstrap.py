@@ -1,5 +1,6 @@
 import importlib.metadata
 from collections.abc import Callable
+from contextlib import suppress
 from dataclasses import dataclass, field
 from pathlib import Path
 from types import ModuleType
@@ -58,13 +59,11 @@ class BootstrapContext:
             The parsed section model instance, or a new default schema_cls() instance.
         """
         if self.config is not None:
-            try:
+            # Fallback to default if section parsing or deserialization fails
+            with suppress(Exception):
                 val = self.config.get_section(section, schema_cls)
                 if val is not None:
                     return val
-            except Exception:
-                # Fallback to default if section parsing or deserialization fails
-                pass
         return default if default is not None else schema_cls()
 
     def register_visitor(self, visitor: DiscoveryVisitor) -> None:
@@ -88,7 +87,7 @@ class BootstrapResult:
     container: ContainerPort
     config: HexastackConfig | None
     config_registry: ConfigRegistry
-    bootstrappers: list[BootstrapperPort]
+    bootstrappers: list[BootstrapperPort[BootstrapContext, ConfigRegistry]]
     properties: dict[str, Any]
 
     def get(self, key: str, default: Any = None) -> Any:
@@ -112,11 +111,13 @@ __all__ = [
 
 
 def _collect_and_sort_bootstrappers(
-    bootstrappers: list[BootstrapperPort] | None,
+    bootstrappers: list[BootstrapperPort[BootstrapContext, ConfigRegistry]] | None,
     auto_discover: bool,
-) -> list[BootstrapperPort]:
+) -> list[BootstrapperPort[BootstrapContext, ConfigRegistry]]:
     """Collect, deduplicate, and sort all configured and discovered bootstrappers."""
-    collected: list[BootstrapperPort] = list(bootstrappers or [])
+    collected: list[BootstrapperPort[BootstrapContext, ConfigRegistry]] = list(
+        bootstrappers or []
+    )
     if auto_discover:
         auto_list = _discover_bootstrappers()
         existing_types = {type(b) for b in collected}
@@ -128,9 +129,11 @@ def _collect_and_sort_bootstrappers(
     return sorted(collected, key=lambda b: getattr(b, "order", 50))
 
 
-def _discover_bootstrappers() -> list[BootstrapperPort]:
+def _discover_bootstrappers() -> list[
+    BootstrapperPort[BootstrapContext, ConfigRegistry]
+]:
     """Discover installed bootstrap extensions via Python entry points."""
-    discovered: list[BootstrapperPort] = []
+    discovered: list[BootstrapperPort[BootstrapContext, ConfigRegistry]] = []
     try:
         eps = importlib.metadata.entry_points(group="hexastack.bootstrappers")
     except Exception:  # noqa: BLE001, S110
@@ -149,7 +152,8 @@ def _discover_bootstrappers() -> list[BootstrapperPort]:
 
 def bootstrap(
     config_path: str | Path | None = None,
-    bootstrappers: list[BootstrapperPort] | None = None,
+    bootstrappers: list[BootstrapperPort[BootstrapContext, ConfigRegistry]]
+    | None = None,
     auto_discover: bool = True,
     container: ContainerPort | None = None,
     configure_container: Callable[[ContainerPort], None] | None = None,

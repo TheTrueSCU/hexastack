@@ -9,7 +9,6 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections.abc import Sequence
-from typing import Any
 
 from hexastack_ai.domain.tokens import ChatMessage, PruneStrategy
 
@@ -40,7 +39,7 @@ class TokenizerPort(ABC):
     @abstractmethod
     def count_messages_tokens(
         self,
-        messages: Sequence[ChatMessage | dict[str, Any]],
+        messages: Sequence[ChatMessage | dict[str, object]],
         model: str | None = None,
     ) -> int:
         """Calculate total tokens consumed by a series of chat turns including message framing overhead.
@@ -59,7 +58,7 @@ class TokenizerPort(ABC):
     @abstractmethod
     def prune_messages(
         self,
-        messages: Sequence[ChatMessage | dict[str, Any]],
+        messages: Sequence[ChatMessage | dict[str, object]],
         max_tokens: int,
         model: str | None = None,
         strategy: PruneStrategy = "oldest_first",

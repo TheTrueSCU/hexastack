@@ -9,7 +9,6 @@ Notes/Architectural Intent:
 from __future__ import annotations
 
 from datetime import UTC, datetime
-from typing import Any
 from uuid import uuid4
 
 from pydantic import BaseModel, Field
@@ -30,7 +29,7 @@ class MemoryEntry(BaseModel):
         default=None,
         description="High-dimensional floating point embedding vector.",
     )
-    metadata: dict[str, Any] = Field(
+    metadata: dict[str, object] = Field(
         default_factory=dict,
         description="Arbitrary structured metadata tags associated with the memory.",
     )

@@ -1,6 +1,5 @@
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from typing import Any
 
 
 @dataclass(frozen=True, slots=True)
@@ -19,7 +18,7 @@ class EventContext:
     datacontenttype: str = "application/json"
     correlation_id: str | None = None
     tenant_id: str | None = None
-    extensions: dict[str, Any] = field(default_factory=dict)
+    extensions: dict[str, object] = field(default_factory=dict)
 
 
 __all__ = [

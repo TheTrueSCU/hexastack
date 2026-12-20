@@ -8,7 +8,7 @@ Notes/Architectural Intent:
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from hexastack_db.domain.analytics import (
     ColumnarExportFormat,
@@ -34,7 +34,7 @@ class PolarsProjectionPort(ABC):
     def execute_polars(
         self,
         query: str,
-        params: Sequence[Any] | dict[str, Any] | None = None,
+        params: Sequence[object] | dict[str, object] | None = None,
     ) -> pl.DataFrame:
         """Execute a query and project results directly into a Polars DataFrame.
 
@@ -53,7 +53,7 @@ class PolarsProjectionPort(ABC):
     async def execute_polars_async(
         self,
         query: str,
-        params: Sequence[Any] | dict[str, Any] | None = None,
+        params: Sequence[object] | dict[str, object] | None = None,
     ) -> pl.DataFrame:
         """Asynchronously execute a query and project results into a Polars DataFrame.
 
@@ -72,7 +72,7 @@ class PolarsProjectionPort(ABC):
     def execute_arrow(
         self,
         query: str,
-        params: Sequence[Any] | dict[str, Any] | None = None,
+        params: Sequence[object] | dict[str, object] | None = None,
     ) -> pa.Table:
         """Execute a query and stream results into an Apache Arrow Table.
 
@@ -91,7 +91,7 @@ class PolarsProjectionPort(ABC):
     async def execute_arrow_async(
         self,
         query: str,
-        params: Sequence[Any] | dict[str, Any] | None = None,
+        params: Sequence[object] | dict[str, object] | None = None,
     ) -> pa.Table:
         """Asynchronously execute a query and stream results into an Apache Arrow Table.
 
@@ -111,7 +111,7 @@ class PolarsProjectionPort(ABC):
         self,
         query: str,
         format: ColumnarExportFormat = "parquet",
-        params: Sequence[Any] | dict[str, Any] | None = None,
+        params: Sequence[object] | dict[str, object] | None = None,
         compression: str = "zstd",
     ) -> ColumnarExportResult:
         """Execute a query and serialize the columnar dataset directly to the specified format.
@@ -134,7 +134,7 @@ class PolarsProjectionPort(ABC):
         self,
         query: str,
         format: ColumnarExportFormat = "parquet",
-        params: Sequence[Any] | dict[str, Any] | None = None,
+        params: Sequence[object] | dict[str, object] | None = None,
         compression: str = "zstd",
     ) -> ColumnarExportResult:
         """Asynchronously execute a query and serialize the columnar dataset to the specified format.

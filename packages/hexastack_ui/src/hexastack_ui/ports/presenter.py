@@ -8,7 +8,6 @@ Notes/Architectural Intent:
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import Any
 
 from hexastack_ui.domain.models import DevToolsDashboardState
 
@@ -22,7 +21,7 @@ class UIPresenterPort(ABC):
     """Abstract port for mounting and lifecycle management of UI presentation engines."""
 
     @abstractmethod
-    def mount(self, target_app: Any, **kwargs: Any) -> None:
+    def mount(self, target_app: object, **kwargs: object) -> None:
         """Mount UI presentation engine onto a host server or execution runtime.
 
         Args:
@@ -45,7 +44,7 @@ class DevToolsPresenterPort(ABC):
 
     @abstractmethod
     def render_dashboard(
-        self, state: DevToolsDashboardState, target_app: Any, **kwargs: Any
+        self, state: DevToolsDashboardState, target_app: object, **kwargs: object
     ) -> None:
         """Render diagnostic dashboard given a snapshot of the runtime state.
 

@@ -33,7 +33,7 @@ class GrpcBootstrapResult:
     registry: GrpcServiceRegistry
 
 
-class GrpcBootstrapper(BootstrapperPort):
+class GrpcBootstrapper(BootstrapperPort[BootstrapContext, ConfigRegistry]):
     """Bootstrap extension configuring and building the gRPC server.
 
     Notes/Architectural Intent:

@@ -7,7 +7,6 @@ Notes/Architectural Intent:
 """
 
 from abc import ABC, abstractmethod
-from typing import Any
 
 from hexaflow.domain.models import WorkflowDefinition
 
@@ -30,7 +29,7 @@ class CqrsWorkflowOrchestratorPort(ABC):
     def execute(
         self,
         workflow: WorkflowDefinition,
-        initial_inputs: dict[str, Any] | None = None,
+        initial_inputs: dict[str, object] | None = None,
     ) -> WorkflowExecutionResult:
         """Execute a workflow definition from the initial stage.
 
@@ -50,7 +49,7 @@ class CqrsWorkflowOrchestratorPort(ABC):
         self,
         run_id: str,
         workflow: WorkflowDefinition,
-        patch_inputs: dict[str, Any] | None = None,
+        patch_inputs: dict[str, object] | None = None,
     ) -> WorkflowExecutionResult:
         """Resume a suspended workflow run from its latest checkpoints.
 
@@ -95,7 +94,7 @@ class CqrsWorkflowOrchestratorPort(ABC):
         run_id: str,
         workflow: WorkflowDefinition,
         to_step: str,
-        patch_inputs: dict[str, Any] | None = None,
+        patch_inputs: dict[str, object] | None = None,
         skip_steps: set[str] | list[str] | None = None,
     ) -> WorkflowExecutionResult:
         """Rewind workflow execution to before a step and re-evaluate downstream steps.
@@ -119,7 +118,7 @@ class CqrsWorkflowOrchestratorPort(ABC):
     def simulate(
         self,
         workflow: WorkflowDefinition,
-        initial_inputs: dict[str, Any] | None = None,
+        initial_inputs: dict[str, object] | None = None,
         allow_unsafe: bool = False,
         fault_injection: dict[str, Exception] | None = None,
     ) -> WorkflowExecutionResult:
@@ -143,7 +142,7 @@ class CqrsWorkflowOrchestratorPort(ABC):
         self,
         workflow: WorkflowDefinition,
         format_name: str = "mermaid",
-        options: Any | None = None,
+        options: object | None = None,
     ) -> str:
         """Render the workflow DAG into a visual diagram or structural format.
 

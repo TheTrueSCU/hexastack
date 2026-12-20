@@ -1,5 +1,4 @@
 from abc import ABC, abstractmethod
-from typing import Any
 
 from hexastack_core.domain import Generic
 
@@ -12,7 +11,7 @@ class PresenterPort(ABC):
     """
 
     @abstractmethod
-    def present(self, instance: Generic) -> Any | None:
+    def present(self, instance: Generic) -> object | None:
         """Format a generic domain instance into presenter output."""
 
 

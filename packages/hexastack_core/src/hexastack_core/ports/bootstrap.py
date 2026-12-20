@@ -1,8 +1,8 @@
-from typing import Any, Protocol, runtime_checkable
+from typing import Protocol, runtime_checkable
 
 
 @runtime_checkable
-class BootstrapperPort(Protocol):
+class BootstrapperPort[ContextT, RegistryT](Protocol):
     """Port interface for modular package bootstrapping extensions.
 
     Notes/Architectural Intent:
@@ -14,7 +14,7 @@ class BootstrapperPort(Protocol):
     name: str
     order: int
 
-    def configure(self, context: Any) -> None:
+    def configure(self, context: ContextT) -> None:
         """Phase 2: Configure runtime dependencies, services, and pipelines.
 
         Args:
@@ -27,7 +27,7 @@ class BootstrapperPort(Protocol):
             None.
         """
 
-    def register_config(self, registry: Any) -> None:
+    def register_config(self, registry: RegistryT) -> None:
         """Phase 1: Register configuration section schemas with ConfigRegistry.
 
         Args:

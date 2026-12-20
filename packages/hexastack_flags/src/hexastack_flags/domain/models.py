@@ -6,7 +6,6 @@ Notes/Architectural Intent:
 """
 
 from enum import StrEnum
-from typing import Any
 
 from pydantic import BaseModel, Field
 
@@ -34,4 +33,4 @@ class FlagProviderOptions(BaseModel):
     port: int = 8013
     cache: bool = True
     timeout_ms: int = 5000
-    extra: dict[str, Any] = Field(default_factory=dict)
+    extra: dict[str, object] = Field(default_factory=dict)

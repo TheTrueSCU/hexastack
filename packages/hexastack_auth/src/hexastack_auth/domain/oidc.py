@@ -15,7 +15,7 @@ import re
 import secrets
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from typing import Any, Literal
+from typing import Literal
 
 DEFAULT_ASYMMETRIC_OIDC_ALGORITHMS: tuple[str, ...] = (
     "RS256",
@@ -42,7 +42,7 @@ _PKCE_UNRESERVED_CHARS = (
 )
 
 
-def _require_non_empty_str(data: Mapping[str, Any], key: str) -> str:
+def _require_non_empty_str(data: Mapping[str, object], key: str) -> str:
     """Extract and validate a required non-empty string metadata field."""
     val = data.get(key)
     if not isinstance(val, str) or not val.strip():
@@ -51,7 +51,7 @@ def _require_non_empty_str(data: Mapping[str, Any], key: str) -> str:
     return val.strip()
 
 
-def _optional_str(data: Mapping[str, Any], key: str) -> str | None:
+def _optional_str(data: Mapping[str, object], key: str) -> str | None:
     """Extract an optional non-empty string field from discovery metadata."""
     val = data.get(key)
     if val is None:
@@ -61,7 +61,7 @@ def _optional_str(data: Mapping[str, Any], key: str) -> str | None:
     return None
 
 
-def _string_tuple(data: Mapping[str, Any], key: str) -> tuple[str, ...]:
+def _string_tuple(data: Mapping[str, object], key: str) -> tuple[str, ...]:
     """Extract a tuple of strings from an optional discovery list field."""
     val = data.get(key)
     if val is None:
@@ -156,10 +156,10 @@ class OidcDiscoveryDocument:
     end_session_endpoint: str | None = None
     id_token_signing_alg_values_supported: tuple[str, ...] = ()
     code_challenge_methods_supported: tuple[str, ...] = ()
-    raw_metadata: dict[str, Any] = field(default_factory=dict)
+    raw_metadata: dict[str, object] = field(default_factory=dict)
 
     @classmethod
-    def from_dict(cls, data: Mapping[str, Any]) -> OidcDiscoveryDocument:
+    def from_dict(cls, data: Mapping[str, object]) -> OidcDiscoveryDocument:
         """Construct an ``OidcDiscoveryDocument`` from parsed discovery JSON.
 
         Args:

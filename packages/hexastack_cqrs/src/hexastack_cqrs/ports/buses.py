@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 from collections.abc import Callable
-from typing import Any, Protocol, runtime_checkable
+from typing import Protocol, runtime_checkable
 
 from hexastack_core.domain import Command, Event, Generic, Query
 
@@ -25,7 +25,7 @@ class HandlerDispatcherPort(ABC):
     @abstractmethod
     def handle(
         self, instance: Generic, exact: bool = False, reraise: bool = True
-    ) -> Any:
+    ) -> object:
         """Execute the handler corresponding to the given message instance.
 
         Args:
@@ -80,7 +80,7 @@ class CommandBusPort(ABC):
     """
 
     @abstractmethod
-    def dispatch(self, command: Command) -> Any:
+    def dispatch(self, command: Command) -> object:
         """Dispatch a Command to its registered handler.
 
         Args:
@@ -103,7 +103,7 @@ class EventBusPort(ABC):
     """
 
     @abstractmethod
-    def publish(self, event: Event) -> Any:
+    def publish(self, event: Event) -> object:
         """Publish a domain Event to registered event handlers.
 
         Args:
@@ -125,7 +125,7 @@ class QueryBusPort(ABC):
     """
 
     @abstractmethod
-    def dispatch(self, query: Query[Any]) -> Any:
+    def dispatch(self, query: Query[object]) -> object:
         """Dispatch a Query to its registered handler.
 
         Args:

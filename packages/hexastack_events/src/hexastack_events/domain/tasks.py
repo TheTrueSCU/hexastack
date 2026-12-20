@@ -12,7 +12,6 @@ import time
 import uuid
 from dataclasses import dataclass, field
 from enum import StrEnum
-from typing import Any
 
 
 class TaskState(StrEnum):
@@ -35,7 +34,7 @@ class TaskRecord:
     """
 
     task_name: str
-    payload: dict[str, Any]
+    payload: dict[str, object]
     id: str = field(default_factory=lambda: str(uuid.uuid4()))
     state: TaskState = TaskState.PENDING
     partition_key: str | None = None

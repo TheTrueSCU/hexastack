@@ -1,5 +1,6 @@
 import inspect
-from typing import Any
+from collections.abc import AsyncIterable, Iterable
+from typing import Any, cast
 
 from hexastack_core.domain.command import Command
 from hexastack_core.domain.query import Query
@@ -41,7 +42,7 @@ def dispatch_rpc_command[C: Command, R](
     fields.update(extra_kwargs)
     command = command_cls(**fields)
     bus = container.resolve(CommandBusPort)
-    return bus.dispatch(command)  # type: ignore[return-value]
+    return cast("R", bus.dispatch(command))
 
 
 async def dispatch_rpc_command_async[C: Command, R](
@@ -58,7 +59,7 @@ async def dispatch_rpc_command_async[C: Command, R](
     res = bus.dispatch(command)
     if inspect.isawaitable(res):
         res = await res
-    return res  # type: ignore[return-value]
+    return cast("R", res)
 
 
 def dispatch_rpc_query[Q: Query, R](
@@ -82,7 +83,7 @@ def dispatch_rpc_query[Q: Query, R](
     fields.update(extra_kwargs)
     query = query_cls(**fields)
     bus = container.resolve(QueryBusPort)
-    return bus.dispatch(query)  # type: ignore[return-value]
+    return cast("R", bus.dispatch(query))
 
 
 async def dispatch_rpc_query_async[Q: Query, R](
@@ -99,7 +100,7 @@ async def dispatch_rpc_query_async[Q: Query, R](
     res = bus.dispatch(query)
     if inspect.isawaitable(res):
         res = await res
-    return res  # type: ignore[return-value]
+    return cast("R", res)
 
 
 async def dispatch_rpc_stream_query[Q: Query, R](
@@ -126,10 +127,10 @@ async def dispatch_rpc_stream_query[Q: Query, R](
     res = bus.dispatch(query)
 
     if hasattr(res, "__aiter__"):
-        async for chunk in res:
+        async for chunk in cast("AsyncIterable[Any]", res):
             yield chunk
     elif hasattr(res, "__iter__"):
-        for chunk in res:
+        for chunk in cast("Iterable[Any]", res):
             yield chunk
     else:
         yield res

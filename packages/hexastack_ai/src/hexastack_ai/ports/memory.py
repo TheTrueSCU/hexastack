@@ -9,7 +9,6 @@ Notes/Architectural Intent:
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import Any
 
 from hexastack_ai.domain.memory import MemoryEntry, MemorySearchResult
 
@@ -193,7 +192,7 @@ class SemanticCachePort(ABC):
         self,
         query_embedding: list[float],
         threshold: float | None = None,
-    ) -> Any | None:
+    ) -> object | None:
         """Look up a cached result matching the query embedding within threshold.
 
         Args:
@@ -211,7 +210,7 @@ class SemanticCachePort(ABC):
     def set(
         self,
         query_embedding: list[float],
-        value: Any,
+        value: object,
         ttl_seconds: int | None = None,
     ) -> None:
         """Store a result payload indexed by its query embedding.
@@ -252,7 +251,7 @@ class AsyncSemanticCachePort(ABC):
         self,
         query_embedding: list[float],
         threshold: float | None = None,
-    ) -> Any | None:
+    ) -> object | None:
         """Look up a cached result asynchronously matching the query embedding.
 
         Args:
@@ -270,7 +269,7 @@ class AsyncSemanticCachePort(ABC):
     async def set(
         self,
         query_embedding: list[float],
-        value: Any,
+        value: object,
         ttl_seconds: int | None = None,
     ) -> None:
         """Store a result payload asynchronously indexed by its query embedding.

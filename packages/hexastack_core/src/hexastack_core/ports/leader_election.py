@@ -1,6 +1,5 @@
 from abc import ABC, abstractmethod
 from collections.abc import Callable
-from typing import Any
 
 
 class LeaderElectionPort(ABC):
@@ -55,7 +54,9 @@ class LeaderElectionPort(ABC):
         """
 
     @abstractmethod
-    def on_leadership_change(self, callback: Callable[[bool, str | None], Any]) -> None:
+    def on_leadership_change(
+        self, callback: Callable[[bool, str | None], object]
+    ) -> None:
         """Register a callback invoked when leadership state changes.
 
         Args:
@@ -113,7 +114,9 @@ class AsyncLeaderElectionPort(ABC):
         """
 
     @abstractmethod
-    def on_leadership_change(self, callback: Callable[[bool, str | None], Any]) -> None:
+    def on_leadership_change(
+        self, callback: Callable[[bool, str | None], object]
+    ) -> None:
         """Register a callback invoked when leadership state changes.
 
         Args:

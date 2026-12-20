@@ -75,7 +75,7 @@ class TimingMiddleware(InOutMiddleware):
             message_name: String name of the processed message class.
             duration: Elapsed execution time in seconds.
         """
-        extra = {
+        extra: dict[str, object] = {
             "message_type": message_name,
             "duration_seconds": duration,
         }

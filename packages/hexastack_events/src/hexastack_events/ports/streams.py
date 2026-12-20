@@ -8,7 +8,6 @@ Notes/Architectural Intent:
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import Any
 
 from hexastack_events.domain.streams import StreamMessage, StreamPartitionOffset
 
@@ -20,7 +19,7 @@ class StreamPort(ABC):
     def publish(
         self,
         stream: str,
-        payload: dict[str, Any],
+        payload: dict[str, object],
         partition_key: str | None = None,
         headers: dict[str, str] | None = None,
     ) -> StreamMessage:
@@ -99,7 +98,7 @@ class AsyncStreamPort(ABC):
     async def publish_async(
         self,
         stream: str,
-        payload: dict[str, Any],
+        payload: dict[str, object],
         partition_key: str | None = None,
         headers: dict[str, str] | None = None,
     ) -> StreamMessage:

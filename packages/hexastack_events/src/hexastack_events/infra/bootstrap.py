@@ -20,7 +20,7 @@ from hexastack_events.ports.outbox import (
 )
 
 
-class EventsBootstrapper(BootstrapperPort):
+class EventsBootstrapper(BootstrapperPort[BootstrapContext, ConfigRegistry]):
     """Bootstrapper assembling event streaming, outbox storage, and relay workers.
 
     Notes/Architectural Intent:

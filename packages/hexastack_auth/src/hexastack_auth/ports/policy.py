@@ -6,7 +6,7 @@ Notes/Architectural Intent:
 """
 
 from collections.abc import Mapping
-from typing import Any, Protocol, runtime_checkable
+from typing import Protocol, runtime_checkable
 
 from hexastack_auth.domain.models import Identity
 
@@ -25,7 +25,7 @@ class AuthorizationPolicyPort(Protocol):
         action: str,
         resource: str,
         *,
-        context: Mapping[str, Any] | None = None,
+        context: Mapping[str, object] | None = None,
     ) -> bool:
         """Evaluate whether an identity is authorized to perform action on resource.
 

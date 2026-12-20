@@ -1,5 +1,4 @@
 from abc import ABC, abstractmethod
-from typing import Any
 
 from hexastack_core.domain import Command, Event, Query
 
@@ -42,7 +41,7 @@ class EventHandler[E: Event](GenericHandler[E, None]):
     """
 
 
-class QueryHandler[Q: Query[Any], R](GenericHandler[Q, R]):
+class QueryHandler[Q: Query[object], R](GenericHandler[Q, R]):
     """Base class for Query handling logic.
 
     Notes/Architectural Intent:

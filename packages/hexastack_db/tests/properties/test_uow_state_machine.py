@@ -1,5 +1,6 @@
 """Hypothesis RuleBasedStateMachine tests for Unit of Work transactional invariants."""
 
+import pytest
 from hypothesis import strategies as st
 from hypothesis.stateful import (
     RuleBasedStateMachine,
@@ -7,6 +8,7 @@ from hypothesis.stateful import (
     rule,
 )
 from sqlalchemy import create_engine
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -128,24 +130,21 @@ class SqlAlchemyUnitOfWorkStateMachine(RuleBasedStateMachine):
         """Insert entity then trigger secondary integrity constraint failure to prove atomic rollback."""
         fail_id = f"fail_{item_id}"
         uow = SqlAlchemyUnitOfWork(self.session_factory)
-        try:
-            with uow:
-                session = uow.session
-                session.add(UowItem(id=fail_id, val=val))
-                session.flush()
-                # Intentionally trigger primary key conflict in audit table
-                session.add(
-                    UowAudit(id=f"audit_{fail_id}", item_id=fail_id, status="initial")
-                )
-                session.flush()
-                # Duplicate PK
-                session.add(
-                    UowAudit(id=f"audit_{fail_id}", item_id=fail_id, status="duplicate")
-                )
-                session.flush()
-                uow.commit()
-        except Exception:
-            pass  # Expected rollback on flush failure
+        with pytest.raises(IntegrityError), uow:
+            session = uow.session
+            session.add(UowItem(id=fail_id, val=val))
+            session.flush()
+            # Intentionally trigger primary key conflict in audit table
+            session.add(
+                UowAudit(id=f"audit_{fail_id}", item_id=fail_id, status="initial")
+            )
+            session.flush()
+            # Duplicate PK
+            session.add(
+                UowAudit(id=f"audit_{fail_id}", item_id=fail_id, status="duplicate")
+            )
+            session.flush()
+            uow.commit()
 
         # Invariant: fail_id must NEVER exist in DB
         check_session = self.session_factory()

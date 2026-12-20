@@ -1,6 +1,5 @@
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Any
 
 from hexastack_core.domain.generic import Generic
 from hexastack_core.utils.context import get_user_context
@@ -32,10 +31,10 @@ class EvaluationContext(Generic):
     user_id: str | None = None
     tenant_id: str | None = None
     roles: tuple[str, ...] = ()
-    attributes: dict[str, Any] = {}
+    attributes: dict[str, object] = {}
 
     @classmethod
-    def from_current_context(cls, **extra_attributes: Any) -> "EvaluationContext":
+    def from_current_context(cls, **extra_attributes: object) -> "EvaluationContext":
         """Construct EvaluationContext from the ambient UserContext if available.
 
         Args:

@@ -7,6 +7,7 @@ Notes/Architectural Intent:
 """
 
 from collections.abc import Mapping
+from contextlib import suppress
 from typing import Any
 
 import openfeature.api
@@ -47,7 +48,8 @@ class OpenFeatureFlagAdapter(FeatureFlagPort):
             Dictionary mapping flag keys to their configured status/values.
         """
         flags: dict[str, Any] = {}
-        try:
+        # Fallback cleanly if provider data structure differs from expected shape
+        with suppress(Exception):
             provider: Any = openfeature.api.provider_registry.get_default_provider()
             provider_flags = getattr(provider, "_flags", None)
             if isinstance(provider_flags, dict):
@@ -61,9 +63,6 @@ class OpenFeatureFlagAdapter(FeatureFlagPort):
                         flags[str(k)] = str(v.state)
                     else:
                         flags[str(k)] = v
-        except Exception:
-            # Fallback cleanly if provider data structure differs from expected shape
-            pass
         return flags
 
     def get_boolean_details(

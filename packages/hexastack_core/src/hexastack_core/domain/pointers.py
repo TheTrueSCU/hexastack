@@ -7,7 +7,6 @@ Notes/Architectural Intent:
 """
 
 from collections.abc import Mapping, Sequence
-from typing import Any
 
 from hexastack_core.domain.exceptions import PointerResolutionError
 
@@ -50,12 +49,12 @@ def _split_pointer(pointer: str) -> list[str]:
 
 
 def _resolve_mapping_step(
-    current: Mapping[str, Any],
+    current: Mapping[str, object],
     segment: str,
-    default: Any,
+    default: object,
     pointer: str,
     idx: int,
-) -> Any:
+) -> object:
     """Resolve a single segment against a Mapping container."""
     if segment in current:
         return current[segment]
@@ -66,12 +65,12 @@ def _resolve_mapping_step(
 
 
 def _resolve_sequence_step(
-    current: Sequence[Any],
+    current: Sequence[object],
     segment: str,
-    default: Any,
+    default: object,
     pointer: str,
     idx: int,
-) -> Any:
+) -> object:
     """Resolve a single segment against a Sequence container."""
     try:
         list_idx = int(segment)
@@ -86,7 +85,7 @@ def _resolve_sequence_step(
         raise PointerResolutionError(msg) from err
 
 
-def resolve_pointer(doc: Any, pointer: str, default: Any = _DEFAULT) -> Any:
+def resolve_pointer(doc: object, pointer: str, default: object = _DEFAULT) -> object:
     """Resolve an RFC 6901 pointer against a document.
 
     Args:
@@ -128,11 +127,11 @@ def resolve_pointer(doc: Any, pointer: str, default: Any = _DEFAULT) -> Any:
 
 
 def _navigate_intermediate(
-    current: Any,
+    current: object,
     segment: str,
     next_segment: str,
     idx: int,
-) -> Any:
+) -> object:
     """Navigate or dynamically instantiate intermediate container structures."""
     if isinstance(current, dict):
         if segment not in current or not isinstance(current[segment], (dict, list)):
@@ -155,7 +154,7 @@ def _navigate_intermediate(
     raise PointerResolutionError(msg)
 
 
-def _set_terminal_value(current: Any, last_seg: str, value: Any) -> None:
+def _set_terminal_value(current: object, last_seg: str, value: object) -> None:
     """Set the target value on the final container."""
     if isinstance(current, dict):
         current[last_seg] = value
@@ -179,7 +178,9 @@ def _set_terminal_value(current: Any, last_seg: str, value: Any) -> None:
     raise PointerResolutionError(msg)
 
 
-def set_pointer(doc: Any, pointer: str, value: Any, inplace: bool = True) -> Any:
+def set_pointer(
+    doc: object, pointer: str, value: object, inplace: bool = True
+) -> object:
     """Set a value at the specified RFC 6901 pointer path.
 
     Args:
@@ -199,7 +200,17 @@ def set_pointer(doc: Any, pointer: str, value: Any, inplace: bool = True) -> Any
         raise PointerResolutionError(msg)
 
     segments = _split_pointer(pointer)
-    target = doc if inplace else (dict(doc) if isinstance(doc, dict) else list(doc))
+    target = (
+        doc
+        if inplace
+        else (
+            dict(doc)
+            if isinstance(doc, dict)
+            else list(doc)
+            if isinstance(doc, list)
+            else doc
+        )
+    )
     current = target
 
     for idx, seg in enumerate(segments[:-1]):
@@ -210,7 +221,7 @@ def set_pointer(doc: Any, pointer: str, value: Any, inplace: bool = True) -> Any
     return target
 
 
-def extract_pointers(doc: Any, prefix: str = "") -> list[str]:
+def extract_pointers(doc: object, prefix: str = "") -> list[str]:
     """Extract all valid RFC 6901 pointers contained within a document.
 
     Args:

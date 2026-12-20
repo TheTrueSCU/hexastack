@@ -8,7 +8,6 @@ Notes/Architectural Intent:
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import Any
 
 from hexastack_events.domain.tasks import TaskRecord
 
@@ -20,7 +19,7 @@ class TaskQueuePort(ABC):
     def enqueue(
         self,
         task_name: str,
-        payload: dict[str, Any],
+        payload: dict[str, object],
         partition_key: str | None = None,
         priority: int = 0,
         max_attempts: int = 3,
@@ -101,7 +100,7 @@ class AsyncTaskQueuePort(ABC):
     async def enqueue_async(
         self,
         task_name: str,
-        payload: dict[str, Any],
+        payload: dict[str, object],
         partition_key: str | None = None,
         priority: int = 0,
         max_attempts: int = 3,

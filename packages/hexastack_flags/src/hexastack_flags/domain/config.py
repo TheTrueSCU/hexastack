@@ -1,5 +1,3 @@
-from typing import Any
-
 from pydantic import BaseModel, Field
 
 from hexastack_flags.domain.models import FeatureFlagProviderType
@@ -20,11 +18,11 @@ class HexastackFlagsConfig(BaseModel):
     timeout_ms: int = Field(
         default=5000, description="Evaluation timeout in milliseconds"
     )
-    flags: dict[str, Any] = Field(
+    flags: dict[str, object] = Field(
         default_factory=dict,
         description="Static in-memory feature flags mapping (key -> bool/value)",
     )
-    options: dict[str, Any] = Field(
+    options: dict[str, object] = Field(
         default_factory=dict,
         description="Additional provider-specific configuration options",
     )

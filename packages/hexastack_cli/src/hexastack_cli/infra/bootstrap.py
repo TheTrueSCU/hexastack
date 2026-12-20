@@ -10,7 +10,7 @@ from hexastack_core.ports.bootstrap import BootstrapperPort
 from hexastack_cqrs.infra.pipeline import ExecutionPipeline
 
 
-class CliBootstrapper(BootstrapperPort):
+class CliBootstrapper(BootstrapperPort[BootstrapContext, ConfigRegistry]):
     """Bootstrap extension configuring Hexastack Typer CLI presentation layer.
 
     Notes/Architectural Intent:

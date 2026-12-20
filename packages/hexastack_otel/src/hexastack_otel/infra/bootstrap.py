@@ -10,7 +10,7 @@ from hexastack_otel.infra.middleware import TracingMiddleware
 from hexastack_otel.ports.tracing import TracingPort
 
 
-class OtelBootstrapper(BootstrapperPort):
+class OtelBootstrapper(BootstrapperPort[BootstrapContext, ConfigRegistry]):
     """Bootstrapper configuring OpenTelemetry tracing, exporters, and CQRS telemetry middleware.
 
     Notes/Architectural Intent:

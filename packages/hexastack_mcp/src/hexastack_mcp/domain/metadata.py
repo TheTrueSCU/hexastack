@@ -1,6 +1,5 @@
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any
 
 
 @dataclass(frozen=True, slots=True)
@@ -15,7 +14,7 @@ class McpToolMetadata:
     name: str
     description: str | None = None
     kind: str = "command"  # "command", "query", or "function"
-    target: Any | None = None
+    target: object | None = None
     read_only: bool = False
     required_roles: tuple[str, ...] = ()
 
@@ -28,7 +27,7 @@ class McpResourceMetadata:
     name: str
     description: str | None = None
     mime_type: str = "application/json"
-    handler: Callable[..., Any] | None = None
+    handler: Callable[..., object] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -37,7 +36,7 @@ class McpPromptMetadata:
 
     name: str
     description: str | None = None
-    handler: Callable[..., Any] | None = None
+    handler: Callable[..., object] | None = None
 
 
 __all__ = [

@@ -1,5 +1,4 @@
 from dataclasses import dataclass, field
-from typing import Any
 
 from strawberry.fastapi.context import BaseContext
 
@@ -15,11 +14,11 @@ class GraphQLContext(BaseContext):
         FastAPI router integration.
     """
 
-    container: Any | None = None
-    command_bus: Any | None = None
-    query_bus: Any | None = None
-    request: Any | None = None
-    properties: dict[str, Any] = field(default_factory=dict)
+    container: object | None = None
+    command_bus: object | None = None
+    query_bus: object | None = None
+    request: object | None = None
+    properties: dict[str, object] = field(default_factory=dict)
 
 
 __all__ = [

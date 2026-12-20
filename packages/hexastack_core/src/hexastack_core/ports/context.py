@@ -9,7 +9,7 @@ Notes/Architectural Intent:
 
 from __future__ import annotations
 
-from typing import Any, Protocol, runtime_checkable
+from typing import Protocol, runtime_checkable
 
 
 @runtime_checkable
@@ -41,10 +41,10 @@ class ContextVarPort[T](Protocol):
     def get(self, default: T | None = None) -> T | None:
         """Retrieve the current value of the context variable."""
 
-    def set(self, value: T) -> Any:
+    def set(self, value: T) -> object:
         """Set a new value for the context variable and return a reset token."""
 
-    def reset(self, token: Any) -> None:
+    def reset(self, token: object) -> None:
         """Reset the context variable to its state prior to the corresponding set call."""
 
 

@@ -8,7 +8,6 @@ Notes/Architectural Intent:
 from __future__ import annotations
 
 from functools import singledispatch
-from typing import Any
 
 import msgspec
 from pydantic import BaseModel
@@ -27,12 +26,12 @@ __all__ = [
 _JSON_ENCODER = msgspec.json.Encoder()
 _MSGPACK_ENCODER = msgspec.msgpack.Encoder()
 
-_CLOUDEVENT_JSON_DECODER = msgspec.json.Decoder(type=dict[str, Any])
-_CLOUDEVENT_MSGPACK_DECODER = msgspec.msgpack.Decoder(type=dict[str, Any])
+_CLOUDEVENT_JSON_DECODER = msgspec.json.Decoder(type=dict[str, object])
+_CLOUDEVENT_MSGPACK_DECODER = msgspec.msgpack.Decoder(type=dict[str, object])
 
 
 @singledispatch
-def format_event_payload(event: Any) -> dict[str, Any]:
+def format_event_payload(event: object) -> dict[str, object]:
     """Standardize domain events, models, or envelopes into a normalized dictionary payload.
 
     Args:
@@ -54,16 +53,16 @@ def format_event_payload(event: Any) -> dict[str, Any]:
 
 
 @format_event_payload.register(dict)
-def _format_dict(event: dict[str, Any]) -> dict[str, Any]:
+def _format_dict(event: dict[str, object]) -> dict[str, object]:
     return event
 
 
 @format_event_payload.register(BaseModel)
-def _format_basemodel(event: BaseModel) -> dict[str, Any]:
+def _format_basemodel(event: BaseModel) -> dict[str, object]:
     return event.model_dump()
 
 
-def encode_cloudevent_bytes(envelope: Any) -> bytes:
+def encode_cloudevent_bytes(envelope: object) -> bytes:
     """Encode a CloudEvent envelope or domain event to optimized UTF-8 JSON bytes using msgspec.
 
     Args:
@@ -79,7 +78,7 @@ def encode_cloudevent_bytes(envelope: Any) -> bytes:
     return _JSON_ENCODER.encode(payload)
 
 
-def decode_cloudevent_bytes(data: bytes | bytearray) -> dict[str, Any]:
+def decode_cloudevent_bytes(data: bytes | bytearray) -> dict[str, object]:
     """Decode UTF-8 JSON bytes into a CloudEvent dictionary using msgspec.
 
     Args:
@@ -94,7 +93,7 @@ def decode_cloudevent_bytes(data: bytes | bytearray) -> dict[str, Any]:
     return _CLOUDEVENT_JSON_DECODER.decode(data)
 
 
-def encode_cloudevent_msgpack(envelope: Any) -> bytes:
+def encode_cloudevent_msgpack(envelope: object) -> bytes:
     """Encode a CloudEvent envelope or domain event to binary MessagePack format using msgspec.
 
     Args:
@@ -110,7 +109,7 @@ def encode_cloudevent_msgpack(envelope: Any) -> bytes:
     return _MSGPACK_ENCODER.encode(payload)
 
 
-def decode_cloudevent_msgpack(data: bytes | bytearray) -> dict[str, Any]:
+def decode_cloudevent_msgpack(data: bytes | bytearray) -> dict[str, object]:
     """Decode MessagePack binary payload into a CloudEvent dictionary using msgspec.
 
     Args:

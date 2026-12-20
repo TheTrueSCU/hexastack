@@ -53,7 +53,7 @@ async def test_async_pg_vector_store_adapter():
     results = await adapter.search_async([0.707, 0.707], limit=2)
     assert len(results) == 2
     assert results[0]["_id"] == "v1"
-    assert results[0]["_score"] > results[1]["_score"]
+    assert float(str(results[0]["_score"])) > float(str(results[1]["_score"]))
 
     # Test default limit = 5 in search_async
     for i in range(10):
@@ -173,7 +173,7 @@ def test_pg_vector_store_adapter_sync():
     assert len(results) == 2
     assert results[0]["_id"] == "v1"
     assert results[1]["_id"] == "v2"
-    assert results[0]["_score"] > results[1]["_score"]
+    assert float(str(results[0]["_score"])) > float(str(results[1]["_score"]))
 
     # Test default limit = 5 in search()
     for i in range(10):
@@ -225,7 +225,7 @@ def test_distance_strategies_sync_and_async():
     assert len(l2_results) == 2
     assert l2_results[0]["_id"] == "close"
     assert l2_results[1]["_id"] == "far"
-    assert l2_results[0]["_score"] < l2_results[1]["_score"]
+    assert float(str(l2_results[0]["_score"])) < float(str(l2_results[1]["_score"]))
 
     # Inner product test (largest dot product ranked first)
     ip_adapter = PgVectorStoreAdapter(
@@ -242,4 +242,4 @@ def test_distance_strategies_sync_and_async():
     assert len(ip_results) == 2
     assert ip_results[0]["_id"] == "big"
     assert ip_results[1]["_id"] == "small"
-    assert ip_results[0]["_score"] > ip_results[1]["_score"]
+    assert float(str(ip_results[0]["_score"])) > float(str(ip_results[1]["_score"]))

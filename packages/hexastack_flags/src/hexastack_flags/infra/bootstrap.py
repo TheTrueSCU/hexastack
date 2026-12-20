@@ -19,7 +19,7 @@ __all__ = [
 ]
 
 
-class FeatureFlagBootstrapper(BootstrapperPort):
+class FeatureFlagBootstrapper(BootstrapperPort[BootstrapContext, ConfigRegistry]):
     """Bootstrapper that configures CNCF OpenFeature and binds OpenFeatureFlagAdapter."""
 
     name: str = "feature_flags"

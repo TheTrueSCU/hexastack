@@ -7,6 +7,7 @@ Notes/Architectural Intent:
 
 from __future__ import annotations
 
+import inspect
 from typing import TYPE_CHECKING
 
 from hexaqual.adapters.agents import FileSystemAgentAssetAdapter
@@ -67,7 +68,9 @@ class RunSanityCheckHandler:
                 target=scorecard.target,
                 failed_checks=failed_names,
             )
-            await self._event_bus.publish(event)
+            pub = self._event_bus.publish(event)
+            if inspect.isawaitable(pub):
+                await pub
         return scorecard
 
 
@@ -91,7 +94,9 @@ class FormatStatementsHandler:
                 target=command.package or "workspace",
                 files_modified=modified_count,
             )
-            await self._event_bus.publish(event)
+            pub = self._event_bus.publish(event)
+            if inspect.isawaitable(pub):
+                await pub
         return modified_count
 
 

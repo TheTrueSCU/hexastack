@@ -1,6 +1,5 @@
 from datetime import UTC, datetime
 from enum import StrEnum
-from typing import Any
 
 from pydantic import BaseModel, Field
 
@@ -29,7 +28,9 @@ class OutboxRecord(BaseModel):
         default="hexastack",
         description="Producer identifier or service URI.",
     )
-    payload: dict[str, Any] = Field(description="Serialized CloudEvent data payload.")
+    payload: dict[str, object] = Field(
+        description="Serialized CloudEvent data payload."
+    )
     status: OutboxStatus = Field(
         default=OutboxStatus.PENDING,
         description="Current delivery state.",
@@ -83,7 +84,7 @@ class CloudEventEnvelope(BaseModel):
     datacontenttype: str = "application/json"
     correlationid: str | None = None
     tenantid: str | None = None
-    data: dict[str, Any]
+    data: dict[str, object]
 
 
 __all__ = [

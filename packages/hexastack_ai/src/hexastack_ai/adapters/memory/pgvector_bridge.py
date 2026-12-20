@@ -96,14 +96,21 @@ class PgVectorMemoryAdapter(VectorMemoryPort):
         results: list[MemorySearchResult] = []
         for match in matches:
             meta = dict(match)
-            score = float(meta.pop("_score", 1.0))
+            raw_score = meta.pop("_score", 1.0)
+            score = (
+                float(raw_score) if isinstance(raw_score, (int, float, str)) else 1.0
+            )
             if score < min_score:
                 continue
 
             entry_id = str(meta.pop("_id", ""))
             content = str(meta.pop("content", ""))
             raw_ts = meta.pop("timestamp", None)
-            ts = datetime.fromisoformat(raw_ts) if raw_ts else datetime.now(UTC)
+            ts = (
+                datetime.fromisoformat(raw_ts)
+                if isinstance(raw_ts, str) and raw_ts
+                else datetime.now(UTC)
+            )
 
             entry = MemoryEntry(
                 id=entry_id,

@@ -1,4 +1,5 @@
 import asyncio
+from contextlib import suppress
 from os import PathLike
 from pathlib import Path
 from typing import Any
@@ -142,12 +143,10 @@ class AsyncFileLockAdapter(AsyncLockPort):
 
             def _cleanup_orphaned_lock(fut: asyncio.Future[bool]) -> None:
                 if fut.done() and not fut.cancelled():
-                    try:
+                    # Best-effort lock cleanup in callback: suppress transient release exceptions
+                    with suppress(Exception):
                         if fut.result():
                             self._sync_adapter.release()
-                    except Exception:
-                        # Best-effort lock cleanup in callback: suppress transient release exceptions
-                        pass
 
             future.add_done_callback(_cleanup_orphaned_lock)
             raise

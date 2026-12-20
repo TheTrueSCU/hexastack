@@ -58,7 +58,7 @@ def _create_oidc_security_adapter(cfg: HexastackAuthConfig) -> SecurityPort:
     raise ValueError(msg)
 
 
-class AuthBootstrapper(BootstrapperPort):
+class AuthBootstrapper(BootstrapperPort[BootstrapContext, ConfigRegistry]):
     """Bootstrapper configuring authentication, token services, and CQRS security middleware.
 
     Notes/Architectural Intent:

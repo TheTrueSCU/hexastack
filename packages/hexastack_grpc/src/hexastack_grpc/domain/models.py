@@ -9,14 +9,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
 
 
 @dataclass(frozen=True, slots=True)
 class ProtoSchemaMetadata:
     """Metadata describing an inline or file-referenced protobuf schema."""
 
-    target: Any
+    target: object
     message_name: str
     schema: str | None = None
     file_path: Path | None = None

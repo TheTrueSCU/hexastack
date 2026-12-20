@@ -227,7 +227,7 @@ def test_cqrs_bootstrapper_metadata():
 
 
 def test_bootstrap_cqrs_with_extra_bootstrappers():
-    class CustomBootstrapper(BootstrapperPort):
+    class CustomBootstrapper(BootstrapperPort[BootstrapContext, ConfigRegistry]):
         name = "custom"
         order = 5
 
