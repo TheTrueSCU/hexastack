@@ -1,3 +1,5 @@
+![hexastack-qual](../../docs/assets/static/logos/packages/hexastack_qual.png)
+
 # hexastack-qual
 
 > 🛡️ **Hexagonal quality, governance, and release adapter integrating hexaqual with CQRS, MCP, UI, and Events.**

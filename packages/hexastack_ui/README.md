@@ -1,3 +1,5 @@
+![hexastack-ui](../../docs/assets/static/logos/packages/hexastack_ui.png)
+
 # hexastack-ui
 
 Reactive UI presentation adapters and turnkey DevTools dashboard for Hexastack.

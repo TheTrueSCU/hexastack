@@ -1,3 +1,5 @@
+![hexastack-flow](../../docs/assets/static/logos/packages/hexastack_flow.png)
+
 # 🌊 `hexastack-flow`
 
 > Hexagonal workflow engine adapter integrating `hexaflow` with Hexastack CQRS, Relational Persistence, and Event Streaming.
