@@ -9,8 +9,9 @@
 
 ## Series: Building Production Python with Hexastack
 
-A twelve-article series covering hexagonal architecture, CQRS, distributed
-events, AI-native backends, compliance, and the developer tooling that makes
+A seventeen-article series covering hexagonal architecture, CQRS, distributed
+events, AI-native backends, compliance, lightweight DAG workflows, distributed
+batch scheduling, AST knowledge graphs, and the developer tooling that makes
 it all maintainable at speed — including with AI coding assistants.
 
 | # | Title | Topic | DEV.to | Medium |
@@ -27,6 +28,11 @@ it all maintainable at speed — including with AI coding assistants.
 | 11 | Building for HIPAA and FedRAMP: Architecture as Compliance | Compliance | — | — |
 | 9 | gRPC and REST from the Same Service, Without Spaghetti | gRPC | — | — |
 | 4 | Reactive DevTools in Python with NiceGUI | DevTools | — | — |
+| 12 | Zero Daemons, Zero Infrastructure: Lightweight Python Workflow DAGs with `hexaflow` | Workflows | — | — |
+| 13 | Architecture-as-Code: Enforcing Hexagonal Boundaries and Test Parity in CI with `hexaqual` | Governance | — | — |
+| 14 | Reimagining Slurm for Modern Python: Distributed HPC Batch Processing with `hexaqueue` | Batch / HPC | — | — |
+| 15 | Why Context Dumps Fail AI Coding Agents — and How AST Knowledge Graphs Fix It | AI Tooling | — | — |
+| 16 | The Four Pillars: How `hexaflow`, `hexaqual`, `hexastack`, and `hexaqueue` Fit Together | Ecosystem | — | — |
 
 > URLs populate automatically as articles are published via `uv run hexaqual docs publish <slug> --publish`.
 
