@@ -1,10 +1,8 @@
 """Playwright End-to-End browser tests and feature demo recording for Hexastack DevTools."""
 
 import pytest
+from hexaqual.adapters.testing import WebNarrator, smart_click
 from playwright.sync_api import Page, expect
-
-from hexastack_fastapi.testing.cursor import smart_click
-from hexastack_fastapi.testing.recorder import DemoNarrator
 
 
 @pytest.mark.e2e
@@ -48,9 +46,10 @@ def test_devtools_page_rendering_and_tabs(devtools_server: str, page: Page) -> N
 @pytest.mark.e2e
 @pytest.mark.demo
 def test_devtools_interactive_ping_dispatcher(
-    devtools_server: str, page: Page, demo: DemoNarrator
+    devtools_server: str, page: Page, demo: WebNarrator
 ) -> None:
     """Narrated feature demo: Inspect CQRS pipeline & live dispatch PingDemoCommand."""
+    # --8<-- [start:devtools-ping-demo]
     demo.goto(devtools_server, caption="Welcome to Hexastack Interactive DevTools")
 
     # Step 1: Switch to CQRS Registry tab
@@ -74,14 +73,17 @@ def test_devtools_interactive_ping_dispatcher(
     expect(page.get_by_text("✅ [SUCCESS] Result: reply='PONG:")).to_be_visible(
         timeout=5000
     )
+    demo.sync(1.5)
+    # --8<-- [end:devtools-ping-demo]
 
 
 @pytest.mark.e2e
 @pytest.mark.demo
 def test_devtools_workflow_saga_simulator(
-    devtools_server: str, page: Page, demo: DemoNarrator
+    devtools_server: str, page: Page, demo: WebNarrator
 ) -> None:
     """Narrated feature demo: Explore workflow DAG and simulate dry-run saga execution."""
+    # --8<-- [start:devtools-saga-demo]
     demo.goto(devtools_server, caption="Welcome to Hexastack Interactive DevTools")
 
     # Step 1: Switch to Workflows tab
@@ -122,6 +124,7 @@ def test_devtools_workflow_saga_simulator(
     expect(page.get_by_text("Dry-run simulation completed safely")).to_be_visible(
         timeout=5000
     )
+    demo.sync(1.5)
 
     # Step 6: Reset visual highlights
     reset_button = page.get_by_role("button", name="Reset Highlights")
@@ -131,3 +134,5 @@ def test_devtools_workflow_saga_simulator(
         caption="Resetting visual step highlights and clearing simulation state",
     )
     expect(page.get_by_text("Visual highlights cleared")).to_be_visible(timeout=5000)
+    demo.sync(1.0)
+    # --8<-- [end:devtools-saga-demo]
