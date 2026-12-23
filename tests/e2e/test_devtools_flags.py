@@ -9,29 +9,30 @@ Notes/Architectural Intent:
 from __future__ import annotations
 
 import pytest
+from hexaqual.adapters.testing import WebNarrator
 from playwright.sync_api import Page, expect
 
-from hexastack_fastapi.testing.recorder import DemoNarrator
 from tests.e2e.test_ui_accessibility import run_axe_scan
 
 
 @pytest.mark.e2e
 @pytest.mark.demo
 def test_devtools_feature_flags_hotswapping(
-    devtools_server: str, page: Page, demo: DemoNarrator
+    devtools_server: str, page: Page, demo: WebNarrator
 ) -> None:
     """Explore live Feature Flags console, hot-swap flag values, and audit WCAG 2.1 AA a11y.
 
     Args:
         devtools_server: Base URL for ephemeral DevTools FastAPI + NiceGUI server.
         page: Active Playwright browser page with virtual red cursor injected.
-        demo: DemoNarrator fixture recording video and synchronized WebVTT subtitles.
+        demo: WebNarrator fixture recording video and synchronized WebVTT subtitles.
 
     Notes/Architectural Intent:
         Demonstrates zero-downtime runtime flag hot-swapping through the DevTools UI,
         asserting that state mutations reflect immediately in the application provider
         and that interactive toggle controls meet strict accessibility contrast and label rules.
     """
+    # --8<-- [start:devtools-flags-demo]
     demo.goto(devtools_server, caption="Welcome to Hexastack Interactive DevTools")
 
     # Step 1: Navigate to Feature Flags tab
@@ -83,6 +84,7 @@ def test_devtools_feature_flags_hotswapping(
     assert crit_count == 0, (
         f"Accessibility violations on Feature Flags tab: {critical_violations}"
     )
+    # --8<-- [end:devtools-flags-demo]
 
 
 __all__ = [

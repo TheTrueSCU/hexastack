@@ -13,9 +13,9 @@ from collections.abc import Generator
 from typing import Any
 
 import pytest
+from hexaqual.adapters.testing import smart_click
 from playwright.sync_api import Page, expect
 
-from hexastack_fastapi.testing.cursor import smart_click
 from hexastack_fastapi.testing.server import EphemeralServer
 
 AXE_CORE_CDN_URL = "https://cdnjs.cloudflare.com/ajax/libs/axe-core/4.10.2/axe.min.js"

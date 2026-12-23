@@ -9,29 +9,30 @@ Notes/Architectural Intent:
 from __future__ import annotations
 
 import pytest
+from hexaqual.adapters.testing import WebNarrator
 from playwright.sync_api import Page, expect
 
-from hexastack_fastapi.testing.recorder import DemoNarrator
 from tests.e2e.test_ui_accessibility import run_axe_scan
 
 
 @pytest.mark.e2e
 @pytest.mark.demo
 def test_devtools_resource_topology(
-    devtools_server: str, page: Page, demo: DemoNarrator
+    devtools_server: str, page: Page, demo: WebNarrator
 ) -> None:
     """Explore live Resource Interconnect Topology graph and verify WCAG 2.1 AA compliance.
 
     Args:
         devtools_server: Base URL for ephemeral DevTools FastAPI + NiceGUI server.
         page: Active Playwright browser page with virtual red cursor injected.
-        demo: DemoNarrator fixture recording video and synchronized WebVTT subtitles.
+        demo: WebNarrator fixture recording video and synchronized WebVTT subtitles.
 
     Notes/Architectural Intent:
         Drives automated navigation through the DevTools architecture visualizer,
         recording a feature demo video with subtitles and verifying that the live
         interconnect graph contains zero critical or serious accessibility violations.
     """
+    # --8<-- [start:devtools-topology-demo]
     demo.goto(devtools_server, caption="Welcome to Hexastack Interactive DevTools")
 
     # Step 1: Navigate to Resource Topology tab
@@ -57,6 +58,7 @@ def test_devtools_resource_topology(
     )
     topology_card = page.locator(".hx-card.items-center")
     expect(topology_card).to_be_visible()
+    demo.sync(1.5)
 
     # Step 4: Run axe-core WCAG 2.1 AA accessibility audit
     demo.step("Verifying WCAG 2.1 AA accessibility compliance with zero violations")
@@ -68,6 +70,7 @@ def test_devtools_resource_topology(
     assert crit_count == 0, (
         f"Accessibility violations on Topology tab: {critical_violations}"
     )
+    # --8<-- [end:devtools-topology-demo]
 
 
 __all__ = [

@@ -7,10 +7,9 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from hexaqual.adapters.testing import VIRTUAL_CURSOR_SCRIPT, WebNarrator
 from playwright.sync_api import Browser, BrowserContext, Page
 
-from hexastack_fastapi.testing.cursor import VIRTUAL_CURSOR_SCRIPT
-from hexastack_fastapi.testing.recorder import DemoNarrator
 from hexastack_fastapi.testing.server import EphemeralServer
 
 DEMO_APP_CODE = """
@@ -80,7 +79,8 @@ def page(
     yield pg
 
     clean_name = _sanitize_demo_name(request.node.name)
-    pg.close()
+    if not pg.is_closed():
+        pg.close()
 
     if demo_mode and video:
         target_video = Path(f"docs/assets/demos/{clean_name}.webm")
@@ -89,9 +89,9 @@ def page(
 
 
 @pytest.fixture
-def demo(request: pytest.FixtureRequest, page: Page) -> Generator[DemoNarrator]:
-    """Provide DemoNarrator fixture with matched, clean video and .vtt file renaming."""
+def demo(request: pytest.FixtureRequest, page: Page) -> Generator[WebNarrator]:
+    """Provide WebNarrator fixture with matched, clean video and .vtt file renaming."""
     clean_name = _sanitize_demo_name(request.node.name)
-    narrator = DemoNarrator(page, output_name=clean_name)
+    narrator = WebNarrator(page, output_name=clean_name)
     yield narrator
     narrator.finish()
