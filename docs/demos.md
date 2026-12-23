@@ -31,6 +31,10 @@ Explore the built-in developer console providing live CQRS message dispatching, 
   <track label="English" kind="subtitles" srclang="en" src="assets/demos/devtools-interactive-ping-dispatcher.vtt" default>
 </video>
 
+```python
+--8<-- "tests/e2e/test_devtools_ui.py:devtools-ping-demo"
+```
+
 ---
 
 ## 3. Workflow Orchestration & Saga Simulation (Hexaflow + DevTools)
@@ -41,6 +45,10 @@ Inspect DAG execution graphs, adjust layout orientations, toggle critical path b
   <source src="assets/demos/devtools-workflow-saga-simulator.webm" type="video/webm">
   <track label="English" kind="subtitles" srclang="en" src="assets/demos/devtools-workflow-saga-simulator.vtt" default>
 </video>
+
+```python
+--8<-- "tests/e2e/test_devtools_ui.py:devtools-saga-demo"
+```
 
 ---
 
@@ -71,6 +79,10 @@ Explore the live architectural interconnect graph rendered directly inside the D
   <track label="English" kind="subtitles" srclang="en" src="assets/demos/devtools-resource-topology.vtt" default>
 </video>
 
+```python
+--8<-- "tests/e2e/test_devtools_topology.py:devtools-topology-demo"
+```
+
 ---
 
 ## 6. Dynamic Feature Flag Hot-Swapping (Hexastack DevTools)
@@ -81,6 +93,10 @@ Zero-downtime runtime flag hot-swapping directly within the Hexastack DevTools c
   <source src="assets/demos/devtools-feature-flags-hotswapping.webm" type="video/webm">
   <track label="English" kind="subtitles" srclang="en" src="assets/demos/devtools-feature-flags-hotswapping.vtt" default>
 </video>
+
+```python
+--8<-- "tests/e2e/test_devtools_flags.py:devtools-flags-demo"
+```
 
 ---
 
