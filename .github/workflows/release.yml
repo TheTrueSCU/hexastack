@@ -247,12 +247,19 @@ jobs:
             echo "Notice: TEMPLATE_SYNC_TOKEN secret not configured. Skipping downstream template synchronization."
           fi
 
+      - name: Checkout Hexastack Sync Script
+        if: steps.check-token.outputs.enabled == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          sparse-checkout: .github/scripts
+
       - name: Checkout Template Repository
         if: steps.check-token.outputs.enabled == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: TheTrueSCU/hexastack-template
           token: ${{ secrets.TEMPLATE_SYNC_TOKEN }}
+          path: template
           fetch-depth: 0
 
       - name: Install uv
@@ -263,6 +270,7 @@ jobs:
 
       - name: Bump Hexastack Version in Template
         if: steps.check-token.outputs.enabled == 'true'
+        working-directory: template
         env:
           VERSION: ${{ needs.release.outputs.version }}
         run: |
@@ -282,6 +290,7 @@ jobs:
 
       - name: Check for Changes
         if: steps.check-token.outputs.enabled == 'true'
+        working-directory: template
         id: diff
         run: |
           if git diff --quiet pyproject.toml uv.lock; then
@@ -290,18 +299,10 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Create Pull Request in Template Repository
+      - name: Create Signed Commit, Pull Request, and Enable Auto-Merge
         if: steps.check-token.outputs.enabled == 'true' && steps.diff.outputs.changed == 'true'
-        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
-        with:
-          token: ${{ secrets.TEMPLATE_SYNC_TOKEN }}
-          commit-message: "chore(deps): sync template to hexastack v${{ needs.release.outputs.version }}"
-          title: "chore(deps): sync template to hexastack v${{ needs.release.outputs.version }}"
-          body: |
-            Automated lockstep template update triggered by upstream Hexastack release `v${{ needs.release.outputs.version }}`.
-
-            - Bumped `hexastack>=${{ needs.release.outputs.version }}` in `pyproject.toml`
-            - Regenerated `uv.lock` with latest published wheels from PyPI.
-          branch: "automation/hexastack-v${{ needs.release.outputs.version }}"
-          delete-branch: true
-          signoff: true
+        env:
+          GH_TOKEN: ${{ secrets.TEMPLATE_SYNC_TOKEN }}
+          TEMPLATE_REPO: TheTrueSCU/hexastack-template
+          VERSION: ${{ needs.release.outputs.version }}
+        run: python3 .github/scripts/sync_template_pr.py --template-dir template
