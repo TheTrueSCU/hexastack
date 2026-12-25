@@ -17,6 +17,7 @@ from hexaqual.adapters.testing import smart_click
 from playwright.sync_api import Page, expect
 
 from hexastack_fastapi.testing.server import EphemeralServer
+from hexastack_ui.adapters.e2e import switch_view_and_wait
 
 AXE_CORE_CDN_URL = "https://cdnjs.cloudflare.com/ajax/libs/axe-core/4.10.2/axe.min.js"
 
@@ -71,8 +72,11 @@ def test_devtools_ui_wcag_accessibility(devtools_server: str, page: Page) -> Non
     )
 
     # 2. Audit Feature Flags Tab
-    smart_click(page, page.get_by_text("Feature Flags"))
-    expect(page.get_by_text("Active Feature Flags")).to_be_visible()
+    switch_view_and_wait(
+        page.get_by_text("Feature Flags"),
+        page.get_by_text("Active Feature Flags"),
+        click_fn=lambda loc: smart_click(page, loc),
+    )
     violations_flags = run_axe_scan(page)
     critical_violations_flags = [
         v for v in violations_flags if v.get("impact") in ("critical", "serious")
@@ -83,8 +87,11 @@ def test_devtools_ui_wcag_accessibility(devtools_server: str, page: Page) -> Non
     )
 
     # 3. Audit DI Container Tab
-    smart_click(page, page.get_by_text("DI Container"))
-    expect(page.get_by_text("Dependency Injection Services")).to_be_visible()
+    switch_view_and_wait(
+        page.get_by_text("DI Container"),
+        page.get_by_text("Dependency Injection Services"),
+        click_fn=lambda loc: smart_click(page, loc),
+    )
     violations_di = run_axe_scan(page)
     critical_violations_di = [
         v for v in violations_di if v.get("impact") in ("critical", "serious")
@@ -95,8 +102,11 @@ def test_devtools_ui_wcag_accessibility(devtools_server: str, page: Page) -> Non
     )
 
     # 4. Audit Resource Topology Tab
-    smart_click(page, page.get_by_text("Resource Topology"))
-    expect(page.get_by_text("Resource Interconnect Topology")).to_be_visible()
+    switch_view_and_wait(
+        page.get_by_text("Resource Topology"),
+        page.get_by_text("Resource Interconnect Topology"),
+        click_fn=lambda loc: smart_click(page, loc),
+    )
     violations_topology = run_axe_scan(page)
     critical_violations_topology = [
         v for v in violations_topology if v.get("impact") in ("critical", "serious")
@@ -107,8 +117,11 @@ def test_devtools_ui_wcag_accessibility(devtools_server: str, page: Page) -> Non
     )
 
     # 5. Audit Observability Tab
-    smart_click(page, page.get_by_text("Observability"))
-    expect(page.get_by_text("Telemetry & Observability")).to_be_visible()
+    switch_view_and_wait(
+        page.get_by_text("Observability"),
+        page.get_by_text("Telemetry & Observability"),
+        click_fn=lambda loc: smart_click(page, loc),
+    )
     violations_obs = run_axe_scan(page)
     critical_violations_obs = [
         v for v in violations_obs if v.get("impact") in ("critical", "serious")
@@ -119,8 +132,11 @@ def test_devtools_ui_wcag_accessibility(devtools_server: str, page: Page) -> Non
     )
 
     # 6. Audit Workflows Tab
-    smart_click(page, page.get_by_text("Workflows"))
-    expect(page.get_by_text("Workflow Orchestration & DAG Visualizer")).to_be_visible()
+    switch_view_and_wait(
+        page.get_by_text("Workflows"),
+        page.get_by_text("Workflow Orchestration & DAG Visualizer"),
+        click_fn=lambda loc: smart_click(page, loc),
+    )
     violations_wf = run_axe_scan(page)
     critical_violations_wf = [
         v for v in violations_wf if v.get("impact") in ("critical", "serious")
@@ -233,9 +249,12 @@ def test_devtools_ui_responsive_matrix(
         ("Observability", "Telemetry & Observability"),
         ("Workflows", "Workflow Orchestration & DAG Visualizer"),
     ):
-        smart_click(page, page.get_by_text(tab_label))
+        switch_view_and_wait(
+            page.get_by_text(tab_label),
+            page.get_by_text(heading_text),
+            click_fn=lambda loc: smart_click(page, loc),
+        )
         page.wait_for_timeout(400)
-        expect(page.get_by_text(heading_text)).to_be_visible()
         if tab_label == "DI Container":
             if vp_width < 768:
                 expect(page.locator(".q-table__grid-content").last).to_be_visible()

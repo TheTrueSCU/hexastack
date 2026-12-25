@@ -4,6 +4,8 @@ import pytest
 from hexaqual.adapters.testing import WebNarrator, smart_click
 from playwright.sync_api import Page, expect
 
+from hexastack_ui.adapters.e2e import switch_view_and_wait
+
 
 @pytest.mark.e2e
 def test_devtools_page_rendering_and_tabs(devtools_server: str, page: Page) -> None:
@@ -27,20 +29,32 @@ def test_devtools_page_rendering_and_tabs(devtools_server: str, page: Page) -> N
     expect(page.get_by_text("Handler Execution")).to_be_visible()
 
     # 4. Click Workflows tab
-    smart_click(page, page.get_by_text("Workflows"))
-    expect(page.get_by_text("Workflow Execution Graph (Mermaid)")).to_be_visible()
+    switch_view_and_wait(
+        page.get_by_text("Workflows"),
+        page.get_by_text("Workflow Execution Graph (Mermaid)"),
+        click_fn=lambda loc: smart_click(page, loc),
+    )
 
     # 5. Click Feature Flags tab
-    smart_click(page, page.get_by_text("Feature Flags"))
-    expect(page.get_by_text("Active Feature Flags")).to_be_visible()
+    switch_view_and_wait(
+        page.get_by_text("Feature Flags"),
+        page.get_by_text("Active Feature Flags"),
+        click_fn=lambda loc: smart_click(page, loc),
+    )
 
     # 6. Click DI Container tab
-    smart_click(page, page.get_by_text("DI Container"))
-    expect(page.get_by_text("Dependency Injection Services")).to_be_visible()
+    switch_view_and_wait(
+        page.get_by_text("DI Container"),
+        page.get_by_text("Dependency Injection Services"),
+        click_fn=lambda loc: smart_click(page, loc),
+    )
 
     # 7. Click Resource Topology tab
-    smart_click(page, page.get_by_text("Resource Topology"))
-    expect(page.get_by_text("Resource Interconnect Topology")).to_be_visible()
+    switch_view_and_wait(
+        page.get_by_text("Resource Topology"),
+        page.get_by_text("Resource Interconnect Topology"),
+        click_fn=lambda loc: smart_click(page, loc),
+    )
 
 
 @pytest.mark.e2e
@@ -87,11 +101,12 @@ def test_devtools_workflow_saga_simulator(
     demo.goto(devtools_server, caption="Welcome to Hexastack Interactive DevTools")
 
     # Step 1: Switch to Workflows tab
-    demo.click(
+    switch_view_and_wait(
         page.get_by_text("Workflows"),
+        page.get_by_text("Workflow Execution Graph (Mermaid)"),
+        narrator=demo,
         caption="Navigating to the Workflow Orchestration & DAG Visualizer panel",
     )
-    expect(page.get_by_text("Workflow Execution Graph (Mermaid)")).to_be_visible()
 
     # Step 2: Toggle layout direction
     demo.step("Adjusting graph layout direction to Left-to-Right (LR)")
