@@ -4,11 +4,19 @@ import abc
 
 import pytest
 
+from hexastack_core.infra.composite import (
+    CompositeAdapter,
+    concat_lists,
+    consolidate,
+    single_adapter_only,
+)
 from hexastack_core.infra.container import (
+    AdapterAlreadyRegisteredError,
     CannotResolveException,
     ContainerException,
     MicroContainer,
 )
+from hexastack_core.ports.container import ConflictPolicy
 
 
 class BaseService(abc.ABC):
@@ -187,3 +195,102 @@ def test_micro_container_contains_false():
     container = MicroContainer()
     has_unknown = "UnknownKey" in container
     assert has_unknown is False
+
+
+class _SinkPort(abc.ABC):
+    @abc.abstractmethod
+    @consolidate(concat_lists)
+    def emit(self, value: str) -> list[str]:
+        """Emit a value."""
+
+
+class _SinkImpl(_SinkPort):
+    def __init__(self, tag: str = "x") -> None:
+        self.tag = tag
+
+    def emit(self, value: str) -> list[str]:
+        return [f"{self.tag}:{value}"]
+
+
+@single_adapter_only
+class _PrimaryDbPort:
+    pass
+
+
+def test_micro_container_conflict_policy_raise_and_replace() -> None:
+    """Verify REPLACE overwrites by default and RAISE rejects duplicates."""
+    container = MicroContainer()
+    first = _SinkImpl("first")
+    second = _SinkImpl("second")
+
+    container.add_instance(first, declared_class=_SinkPort)
+    with pytest.raises(AdapterAlreadyRegisteredError, match="_SinkPort"):
+        container.add_instance(
+            second,
+            declared_class=_SinkPort,
+            on_conflict=ConflictPolicy.RAISE,
+        )
+
+    # Default REPLACE still overwrites cleanly
+    container.add_instance(second, declared_class=_SinkPort)
+    resolved = container.resolve(_SinkPort)
+    assert resolved is second
+
+
+def test_micro_container_conflict_policy_composite_instances() -> None:
+    """Verify COMPOSITE wraps and flattens multiple instance bindings in order."""
+    container = MicroContainer()
+    container.add_instance(_SinkImpl("a"), declared_class=_SinkPort)
+    container.add_instance(
+        _SinkImpl("b"),
+        declared_class=_SinkPort,
+        on_conflict=ConflictPolicy.COMPOSITE,
+    )
+    container.add_instance(
+        _SinkImpl("c"),
+        declared_class=_SinkPort,
+        on_conflict=ConflictPolicy.COMPOSITE,
+    )
+
+    resolved = container.resolve(_SinkPort)
+    assert isinstance(resolved, CompositeAdapter)
+    assert len(resolved.adapters) == 3
+    assert resolved.emit("go") == ["a:go", "b:go", "c:go"]
+
+
+def test_micro_container_conflict_policy_composite_factories() -> None:
+    """Verify COMPOSITE works across singleton, instance->factory, and factory->factory."""
+    container = MicroContainer()
+    container.add_singleton(_SinkPort, lambda: _SinkImpl("f1"))
+    container.add_singleton(
+        _SinkPort,
+        lambda: _SinkImpl("f2"),
+        on_conflict=ConflictPolicy.COMPOSITE,
+    )
+    resolved = container.resolve(_SinkPort)
+    assert isinstance(resolved, CompositeAdapter)
+    assert resolved.emit("ev") == ["f1:ev", "f2:ev"]
+
+    container2 = MicroContainer()
+    container2.add_instance(_SinkImpl("i1"), declared_class=_SinkPort)
+    container2.add_transient(
+        _SinkPort,
+        lambda: _SinkImpl("t2"),
+        on_conflict=ConflictPolicy.COMPOSITE,
+    )
+    resolved2 = container2.resolve(_SinkPort)
+    assert isinstance(resolved2, CompositeAdapter)
+    assert resolved2.emit("ev") == ["i1:ev", "t2:ev"]
+
+
+def test_micro_container_single_adapter_only_forbids_composite() -> None:
+    """Verify @single_adapter_only raises AdapterAlreadyRegisteredError even on COMPOSITE."""
+    container = MicroContainer()
+    container.add_instance(object(), declared_class=_PrimaryDbPort)
+
+    with pytest.raises(AdapterAlreadyRegisteredError, match="single_adapter_only"):
+        container.add_instance(
+            object(),
+            declared_class=_PrimaryDbPort,
+            on_conflict=ConflictPolicy.COMPOSITE,
+        )

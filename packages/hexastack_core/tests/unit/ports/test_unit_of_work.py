@@ -4,6 +4,7 @@ import pytest
 
 from hexastack_core.adapters.unit_of_work import InMemoryUnitOfWork
 from hexastack_core.domain import UnitOfWorkError
+from hexastack_core.ports.composite import is_single_adapter_only
 from hexastack_core.ports.unit_of_work import AsyncUnitOfWorkPort, UnitOfWorkPort
 
 
@@ -67,3 +68,9 @@ def test_async_unit_of_work_port_abstract_methods() -> None:
     abstracts = AsyncUnitOfWorkPort.__abstractmethods__
     diff = expected.difference(abstracts)
     assert len(diff) == 0
+
+
+def test_unit_of_work_ports_are_single_adapter_only() -> None:
+    """Verify sync and async UnitOfWork ports forbid compositing."""
+    assert is_single_adapter_only(UnitOfWorkPort) is True
+    assert is_single_adapter_only(AsyncUnitOfWorkPort) is True

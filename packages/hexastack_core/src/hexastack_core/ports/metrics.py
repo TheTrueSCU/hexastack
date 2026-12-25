@@ -3,7 +3,14 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
+
+from hexastack_core.ports.composite import consolidate, ignore_results
+
+
+def _join_metrics_text(results: Sequence[object]) -> bytes:
+    """Concatenate non-empty Prometheus exposition byte payloads."""
+    return b"\n".join(chunk for chunk in results if isinstance(chunk, bytes) and chunk)
 
 
 class MetricsPort(ABC):
@@ -14,6 +21,7 @@ class MetricsPort(ABC):
     """
 
     @abstractmethod
+    @consolidate(ignore_results, fail_fast=False)
     def increment_counter(
         self,
         name: str,
@@ -31,6 +39,7 @@ class MetricsPort(ABC):
         """
 
     @abstractmethod
+    @consolidate(ignore_results, fail_fast=False)
     def record_histogram(
         self,
         name: str,
@@ -48,6 +57,7 @@ class MetricsPort(ABC):
         """
 
     @abstractmethod
+    @consolidate(ignore_results, fail_fast=False)
     def set_gauge(
         self,
         name: str,
@@ -65,6 +75,7 @@ class MetricsPort(ABC):
         """
 
     @abstractmethod
+    @consolidate(_join_metrics_text)
     def generate_metrics_text(self) -> bytes:
         """Generate formatted Prometheus exposition text format representation.
 

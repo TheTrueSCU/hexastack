@@ -54,6 +54,7 @@ hexastack_core/
 |---|---|
 | **Bootstrap** | `bootstrap`, `BootstrapContext`, `BootstrapResult`, `scan_modules` |
 | **Cache** | `CachePort`, `AsyncCachePort`, `InMemoryCache`, `AsyncInMemoryCache`, `RedisCacheAdapter`, `AsyncRedisCacheAdapter`, `DiskCacheAdapter`, `AsyncDiskCacheAdapter` |
+| **Composite Adapters** | `ConflictPolicy`, `CompositeAdapter`, `compose_adapters`, `CompositeConfigurationError`, `AdapterAlreadyRegisteredError`, `@consolidate`, `@single_adapter_only`, `get_consolidator`, `get_consolidators`, `register_consolidator`, `ignore_results`, `first_non_none`, `last_result`, `all_true`, `any_true`, `merge_dicts`, `concat_lists` |
 | **Config** | `ConfigRegistry`, `HexastackConfig`, `HexastackCoreConfig`, `@config_section` |
 | **Context** | `get_correlation_id`, `set_correlation_id`, `correlation_scope`, `UserContext` |
 | **Domain** | `Result` (`Result.ok`, `Result.error`), `HexastackError`, `ConfigurationError`, `MissingDependencyError`, `EntityNotFoundError`, `LockError`, `LeaderElectionError`, `StorageError`, `StorageNotFoundError` |

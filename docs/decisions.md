@@ -421,6 +421,27 @@
 
 ---
 
+### ADR-021: Smart Composite Adapter & Registration Conflict Policy (`ConflictPolicy`)
+
+- **Date & Milestone**: 2026-12-24 (`hexastack-core`)
+- **Status**: Accepted
+- **Context & Problem Statement**:
+  `MicroContainer` silently overwrites existing bindings when the same port is registered more than once. In multi-package applications, this risks silent clobbering of critical singletons (databases, JWT signers, RBAC stores) and forces teams to hand-write boilerplate `Composite<Port>Adapter` wrappers for simple fan-out ports.
+- **Decision**:
+  Introduce `ConflictPolicy` (`REPLACE`, `RAISE`, `COMPOSITE`) in `hexastack_core.ports.container`, `AdapterAlreadyRegisteredError` and `on_conflict` support on `MicroContainer` (`add_instance`, `add_singleton`, `add_transient`, `add_scoped`), port-layer decorators and consolidators in `hexastack_core.ports.composite` (`@single_adapter_only`, `@consolidate`, `CompositeConfigurationError`, `get_consolidator`, `get_consolidators`, `register_consolidator`, `ignore_results`, `first_non_none`, `last_result`, `all_true`, `any_true`, `merge_dicts`, `concat_lists`), and the generic flattening `CompositeAdapter` in `hexastack_core.infra.composite`.
+- **The Invariant ("The Why")**:
+  `ConflictPolicy.REPLACE` remains the default to preserve 100% backward compatibility with existing registrations and `rodi.Container` (and `ContainerPort` method signatures remain unchanged for static assignability under `ty`). Pure decorators and consolidators live in `ports/` so port ABCs can declare their own contracts without importing `infra/`. Ports marked `@single_adapter_only` must **always** reject consolidators (`CompositeConfigurationError`, dual-inheriting `TypeError` and `HexastackError`) and raise `AdapterAlreadyRegisteredError` on duplicate registration even when `ConflictPolicy.COMPOSITE` is requested. Side-effect-only (`-> None`) methods use `ignore_results` to remain distinct from data-returning methods where `None` is meaningful. Nested composites flatten automatically so execution order strictly matches registration order.
+- **Alternatives Considered & Rejected**:
+  - *Changing default policy to `RAISE`*: Rejected because it breaks existing override patterns in tests and bootstrappers.
+  - *Adding `on_conflict` to `ContainerPort` protocol signatures*: Rejected because `rodi.Container` lacks that parameter and becomes non-assignable under `ty`.
+  - *Keeping decorators only in `infra/composite.py`*: Rejected because hexagonal boundaries forbid `ports/` from importing `infra/`.
+  - *Global consolidator registry*: Rejected in favor of port-owned `@consolidate(...)` method metadata queried via `get_consolidator(port, method_name)`.
+  - *Replacing domain-specific composites*: Rejected; explicit composites remain appropriate when orchestration or custom reporting (e.g., `CompositeScanReport`) goes beyond uniform method fan-out.
+- **Enforcement Mechanism**:
+  - Unit and Hypothesis property tests in `packages/hexastack_core/tests/unit/ports/test_composite.py`, `packages/hexastack_core/tests/unit/infra/test_composite.py`, `packages/hexastack_core/tests/unit/infra/test_container.py`, and per-port contract tests (`test_notification.py`, `test_logging.py`, `test_metrics.py`, `test_clock.py`, `test_unit_of_work.py`).
+
+---
+
 ## Forward Maintenance Protocol
 
 When proposing or implementing an architectural change in Hexastack:

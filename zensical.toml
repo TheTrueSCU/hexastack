@@ -24,6 +24,7 @@ nav = [
         { "Saga Trip Booking" = "tutorials/trip-booking.md" }
     ]},
     { "Architecture" = "architecture.md" },
+    { "Composite Adapters & Conflict Policies" = "developer-guide/composite-adapters.md" },
     { "Architectural Decisions (ADRs)" = "decisions.md" },
     { "Testing & Oracle Rigor" = "developer-guide/testing.md" },
     { "Debugging & Algorithmic Tracing" = "developer-guide/debugging.md" },

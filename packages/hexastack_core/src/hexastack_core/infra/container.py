@@ -14,6 +14,8 @@ import inspect
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any, overload
 
+from hexastack_core.infra.composite import CompositeAdapter, is_single_adapter_only
+from hexastack_core.ports.container import ConflictPolicy
 from hexastack_core.utils.runtime import is_edge, is_micropython, is_wasm
 
 if TYPE_CHECKING:
@@ -22,6 +24,20 @@ if TYPE_CHECKING:
 
 class ContainerException(Exception):
     """Base exception for container configuration and resolution failures."""
+
+
+class AdapterAlreadyRegisteredError(ContainerException):
+    """Exception raised when a conflicting adapter binding is rejected.
+
+    Notes/Architectural Intent:
+        Raised under ``ConflictPolicy.RAISE`` or whenever a caller attempts to
+        composite a port decorated with ``@single_adapter_only``.
+    """
+
+    def __init__(self, target: Any, *, reason: str | None = None) -> None:
+        name = getattr(target, "__name__", str(target))
+        detail = f" ({reason})" if reason else ""
+        super().__init__(f"Adapter already registered for '{name}'{detail}.")
 
 
 class CannotResolveException(ContainerException):
@@ -46,21 +62,123 @@ class MicroContainer:
         self._instances: dict[Any, Any] = {}
         self._factories: dict[Any, tuple[Callable[..., Any], bool]] = {}
 
+    def _check_conflict(
+        self,
+        key: Any,
+        on_conflict: ConflictPolicy,
+    ) -> bool:
+        """Check whether ``key`` is already registered and enforce ``on_conflict``.
+
+        Returns:
+            ``True`` if a conflict exists and should be composited, ``False``
+            if the caller should proceed with a normal (possibly replacing) write.
+
+        Raises:
+            AdapterAlreadyRegisteredError: Under ``RAISE``, or under ``COMPOSITE``
+                when ``key`` is marked ``@single_adapter_only``.
+        """
+        exists = key in self._instances or key in self._factories
+        if not exists or on_conflict is ConflictPolicy.REPLACE:
+            return False
+        if on_conflict is ConflictPolicy.RAISE:
+            raise AdapterAlreadyRegisteredError(key)
+        if is_single_adapter_only(key):
+            raise AdapterAlreadyRegisteredError(
+                key, reason="port is marked single_adapter_only"
+            )
+        return True
+
+    def _store_factory(
+        self,
+        base_type: Any,
+        concrete_type: Any,
+        callable_factory: Callable[..., Any],
+        is_singleton: bool,
+    ) -> None:
+        """Record a factory binding under ``base_type`` and its names."""
+        self._factories[base_type] = (callable_factory, is_singleton)
+        if hasattr(base_type, "__name__"):
+            self._factories[base_type.__name__] = (callable_factory, is_singleton)
+        if concrete_type is not None and hasattr(concrete_type, "__name__"):
+            self._factories[concrete_type.__name__] = (callable_factory, is_singleton)
+
+    def _register_factory_with_policy(
+        self,
+        base_type: Any,
+        concrete_type: Any,
+        *,
+        is_singleton: bool,
+        on_conflict: ConflictPolicy,
+    ) -> MicroContainer:
+        factory = concrete_type or base_type
+        new_factory = factory if callable(factory) else (lambda: factory)
+
+        if self._check_conflict(base_type, on_conflict):
+            port_cls = base_type if isinstance(base_type, type) else None
+            if base_type in self._instances:
+                existing_instance = self._instances.pop(base_type)
+                if hasattr(base_type, "__name__"):
+                    self._instances.pop(base_type.__name__, None)
+
+                def _compose_with_instance() -> CompositeAdapter:
+                    new_inst = self._invoke_factory(new_factory)
+                    return CompositeAdapter(
+                        [existing_instance, new_inst], port=port_cls
+                    )
+
+                self._store_factory(
+                    base_type, None, _compose_with_instance, is_singleton
+                )
+            else:
+                prev_factory, _ = self._factories[base_type]
+
+                def _compose_factories() -> CompositeAdapter:
+                    prev_inst = self._invoke_factory(prev_factory)
+                    new_inst = self._invoke_factory(new_factory)
+                    return CompositeAdapter([prev_inst, new_inst], port=port_cls)
+
+                self._store_factory(base_type, None, _compose_factories, is_singleton)
+            return self
+
+        self._store_factory(base_type, concrete_type, new_factory, is_singleton)
+        return self
+
     def add_instance(
         self,
         instance: Any,
         declared_class: type | None = None,
+        *,
+        on_conflict: ConflictPolicy = ConflictPolicy.REPLACE,
     ) -> MicroContainer:
         """Register a pre-constructed instance into the container.
 
         Args:
             instance: The pre-instantiated object.
             declared_class: Optional abstract base or protocol interface type.
+            on_conflict: Policy applied when the target port is already registered.
 
         Returns:
             self for fluent chaining.
+
+        Raises:
+            AdapterAlreadyRegisteredError: If rejected by ``on_conflict`` or
+                ``@single_adapter_only``.
         """
         concrete_cls = type(instance)
+        key = declared_class if declared_class is not None else concrete_cls
+
+        if self._check_conflict(key, on_conflict):
+            existing = self.resolve(key)
+            port_cls = key if isinstance(key, type) else None
+            composite = CompositeAdapter([existing, instance], port=port_cls)
+            self._instances[key] = composite
+            if hasattr(key, "__name__"):
+                self._instances[key.__name__] = composite
+            self._factories.pop(key, None)
+            if hasattr(key, "__name__"):
+                self._factories.pop(key.__name__, None)
+            return self
+
         self._instances[concrete_cls] = instance
         self._instances[concrete_cls.__name__] = instance
 
@@ -74,65 +192,68 @@ class MicroContainer:
         self,
         base_type: Any,
         concrete_type: Any = None,
+        *,
+        on_conflict: ConflictPolicy = ConflictPolicy.REPLACE,
     ) -> MicroContainer:
         """Register a singleton service resolved once and memoized.
 
         Args:
             base_type: Class, interface, or factory callable.
             concrete_type: Optional concrete class implementation.
+            on_conflict: Policy applied when the target port is already registered.
 
         Returns:
             self for fluent chaining.
         """
-        factory = concrete_type or base_type
-        callable_factory = factory if callable(factory) else (lambda: factory)
-        key = base_type
-        self._factories[key] = (callable_factory, True)
-        if hasattr(key, "__name__"):
-            self._factories[key.__name__] = (callable_factory, True)
-        if concrete_type is not None and hasattr(concrete_type, "__name__"):
-            self._factories[concrete_type.__name__] = (callable_factory, True)
-        return self
+        return self._register_factory_with_policy(
+            base_type,
+            concrete_type,
+            is_singleton=True,
+            on_conflict=on_conflict,
+        )
 
     def add_transient(
         self,
         base_type: Any,
         concrete_type: Any = None,
+        *,
+        on_conflict: ConflictPolicy = ConflictPolicy.REPLACE,
     ) -> MicroContainer:
         """Register a transient service freshly instantiated on every resolve.
 
         Args:
             base_type: Class, interface, or factory callable.
             concrete_type: Optional concrete class implementation.
+            on_conflict: Policy applied when the target port is already registered.
 
         Returns:
             self for fluent chaining.
         """
-        factory = concrete_type or base_type
-        callable_factory = factory if callable(factory) else (lambda: factory)
-        key = base_type
-        self._factories[key] = (callable_factory, False)
-        if hasattr(key, "__name__"):
-            self._factories[key.__name__] = (callable_factory, False)
-        if concrete_type is not None and hasattr(concrete_type, "__name__"):
-            self._factories[concrete_type.__name__] = (callable_factory, False)
-        return self
+        return self._register_factory_with_policy(
+            base_type,
+            concrete_type,
+            is_singleton=False,
+            on_conflict=on_conflict,
+        )
 
     def add_scoped(
         self,
         base_type: Any,
         concrete_type: Any = None,
+        *,
+        on_conflict: ConflictPolicy = ConflictPolicy.REPLACE,
     ) -> MicroContainer:
         """Register a scoped service (treated as singleton in single-threaded edge profiles).
 
         Args:
             base_type: Class, interface, or factory callable.
             concrete_type: Optional concrete class implementation.
+            on_conflict: Policy applied when the target port is already registered.
 
         Returns:
             self for fluent chaining.
         """
-        return self.add_singleton(base_type, concrete_type)
+        return self.add_singleton(base_type, concrete_type, on_conflict=on_conflict)
 
     def register(self, obj_type: type | str, *args: Any, **kwargs: Any) -> None:
         """Register a type conforming to ContainerProtocol.
@@ -277,6 +398,7 @@ def create_container() -> ContainerPort:
 
 
 __all__ = [
+    "AdapterAlreadyRegisteredError",
     "CannotResolveException",
     "ContainerException",
     "create_container",

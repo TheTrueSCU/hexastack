@@ -3,6 +3,11 @@ import inspect
 import pytest
 
 from hexastack_core.adapters.logging import InMemoryLogger
+from hexastack_core.ports.composite import (
+    get_consolidator,
+    get_fail_fast,
+    ignore_results,
+)
 from hexastack_core.ports.logging import LoggingPort
 
 
@@ -35,3 +40,10 @@ def test_logging_port_abstract_methods() -> None:
     abstracts = LoggingPort.__abstractmethods__
     diff = expected.difference(abstracts)
     assert len(diff) == 0
+
+
+def test_logging_port_consolidators() -> None:
+    """Verify LoggingPort declares resilient ignore_results consolidation on all methods."""
+    for method in ("critical", "debug", "error", "info", "warning"):
+        assert get_consolidator(LoggingPort, method) is ignore_results
+        assert get_fail_fast(LoggingPort, method) is False
