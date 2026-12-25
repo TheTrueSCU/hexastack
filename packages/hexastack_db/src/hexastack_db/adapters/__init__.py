@@ -4,6 +4,10 @@ from hexastack_db.adapters.analytics import (
 from hexastack_db.adapters.arrow_query import (
     ArrowQueryHandler,
 )
+from hexastack_db.adapters.contracts import (
+    ColumnarContractValidator,
+    synthesize_polars_strategy,
+)
 from hexastack_db.adapters.duckdb import (
     AsyncDuckDbRepository,
     DuckDbRepository,
@@ -28,10 +32,12 @@ __all__ = [
     "AsyncPgVectorStoreAdapter",
     "AsyncSqlAlchemyRepository",
     "AsyncSqlAlchemyUnitOfWork",
+    "ColumnarContractValidator",
     "create_vector_table",
     "DuckDbRepository",
     "PgVectorStoreAdapter",
     "PolarsColumnarAdapter",
     "SqlAlchemyRepository",
     "SqlAlchemyUnitOfWork",
+    "synthesize_polars_strategy",
 ]

@@ -127,3 +127,41 @@ def test_singledispatch_event_formatting():
 
     with pytest.raises(TypeError, match="Unsupported event payload type"):
         format_event_payload(UnregisteredType())
+
+
+def test_cloudevent_struct_json_and_msgpack_roundtrip() -> None:
+    """Typed CloudEventStruct round-trips cleanly via JSON and MessagePack."""
+    import msgspec
+    import pytest
+
+    from hexastack_events.domain.serialization import (
+        CloudEventStruct,
+        decode_cloudevent_struct_json,
+        decode_cloudevent_struct_msgpack,
+        encode_cloudevent_struct_json,
+        encode_cloudevent_struct_msgpack,
+    )
+
+    envelope = CloudEventEnvelope(
+        id="evt-struct-1",
+        source="https://hexaqueue.dev/jobs",
+        type="job.completed.v1",
+        time="2026-12-25T10:00:00Z",
+        correlationid="corr-123",
+        tenantid="team-core",
+        data={"job_id": "j-1", "duration_ms": 420},
+    )
+    struct = CloudEventStruct.from_envelope(envelope)
+
+    json_bytes = encode_cloudevent_struct_json(struct)
+    mp_bytes = encode_cloudevent_struct_msgpack(struct)
+    assert len(mp_bytes) < len(json_bytes)
+
+    restored_json = decode_cloudevent_struct_json(json_bytes)
+    restored_mp = decode_cloudevent_struct_msgpack(mp_bytes)
+    assert restored_json == struct
+    assert restored_mp == struct
+    assert restored_mp.to_envelope() == envelope
+
+    with pytest.raises(msgspec.ValidationError):
+        decode_cloudevent_struct_json(b'{"id": "missing-required-fields"}')

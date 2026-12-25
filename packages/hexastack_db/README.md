@@ -27,6 +27,7 @@
   - `TimestampMixin`: Automatic UTC `created_at` and `updated_at` timestamps.
 - **Alembic Migration Engine**: Programmatic migration execution (`upgrade`, `downgrade`, `revision`, `current`, `history`, `stamp`) and CLI integration without requiring manual `alembic.ini` authoring.
 - **Auto Table Creation**: Schema discovery and `create_all()` execution on bootstrap via `register_metadata()`.
+- **Columnar Data Contracts**: Declarative `DataContract` / `FieldContract` schema verification and compatibility diffing (`STRICT`, `FORWARD`, `BACKWARD`) via `ColumnarContractValidator` (uses `pandera.polars` via `optional_dependency()` when installed, with a native vectorized Polars/Arrow fallback) and Hypothesis strategy synthesis (`synthesize_polars_strategy`).
 
 ---
 
@@ -53,6 +54,7 @@ hexastack_db/
 | **Migrations** | `init_migrations`, `get_alembic_config`, `run_upgrade`, `run_downgrade`, `run_revision`, `run_current`, `run_history`, `stamp` |
 | **Mixins & Base** | `HexastackBase`, `UuidPrimaryKeyMixin`, `TimestampMixin` |
 | **Registries** | `register_metadata`, `get_registered_metadata`, `clear_metadata_registry` |
+| **Data Contracts** | `DataContract`, `FieldContract`, `CompatibilityMode`, `check_contract_compatibility`, `DataContractValidatorPort`, `ColumnarContractValidator`, `synthesize_polars_strategy` |
 | **Repositories** | `SqlAlchemyRepository`, `AsyncSqlAlchemyRepository` |
 | **Unit of Work** | `SqlAlchemyUnitOfWork`, `AsyncSqlAlchemyUnitOfWork` |
 

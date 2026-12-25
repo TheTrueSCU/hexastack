@@ -14,11 +14,16 @@ from hexastack_events.domain.models import (
     OutboxStatus,
 )
 from hexastack_events.domain.serialization import (
+    CloudEventStruct,
     MsgspecEnvelopeSerializer,
     decode_cloudevent_bytes,
     decode_cloudevent_msgpack,
+    decode_cloudevent_struct_json,
+    decode_cloudevent_struct_msgpack,
     encode_cloudevent_bytes,
     encode_cloudevent_msgpack,
+    encode_cloudevent_struct_json,
+    encode_cloudevent_struct_msgpack,
 )
 from hexastack_events.domain.streams import (
     StreamMessage,
@@ -31,11 +36,16 @@ from hexastack_events.domain.tasks import (
 
 __all__ = [
     "CloudEventEnvelope",
+    "CloudEventStruct",
     "decode_cloudevent_bytes",
     "decode_cloudevent_msgpack",
+    "decode_cloudevent_struct_json",
+    "decode_cloudevent_struct_msgpack",
     "DuplicateEventError",
     "encode_cloudevent_bytes",
     "encode_cloudevent_msgpack",
+    "encode_cloudevent_struct_json",
+    "encode_cloudevent_struct_msgpack",
     "EventContext",
     "EventDeliveryError",
     "EventError",

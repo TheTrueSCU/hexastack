@@ -15,19 +15,132 @@ from pydantic import BaseModel
 from hexastack_events.domain.models import CloudEventEnvelope
 
 __all__ = [
+    "CloudEventStruct",
     "decode_cloudevent_bytes",
     "decode_cloudevent_msgpack",
+    "decode_cloudevent_struct_json",
+    "decode_cloudevent_struct_msgpack",
     "encode_cloudevent_bytes",
     "encode_cloudevent_msgpack",
+    "encode_cloudevent_struct_json",
+    "encode_cloudevent_struct_msgpack",
     "format_event_payload",
     "MsgspecEnvelopeSerializer",
 ]
+
+
+class CloudEventStruct(msgspec.Struct, frozen=True):
+    """Typed CloudEvents 1.0 envelope for zero-copy msgspec JSON/MessagePack decoding.
+
+    Notes/Architectural Intent:
+        Provides strict schema-validated decoding at high-throughput service
+        boundaries (such as Hexaqueue control-plane and executor event streams)
+        without incurring Pydantic model validation overhead per envelope.
+    """
+
+    id: str
+    source: str
+    type: str
+    time: str
+    data: dict[str, object]
+    specversion: str = "1.0"
+    datacontenttype: str = "application/json"
+    correlationid: str | None = None
+    tenantid: str | None = None
+
+    def to_envelope(self) -> CloudEventEnvelope:
+        """Convert this struct to a Pydantic ``CloudEventEnvelope`` model."""
+        return CloudEventEnvelope(
+            specversion=self.specversion,
+            id=self.id,
+            source=self.source,
+            type=self.type,
+            time=self.time,
+            datacontenttype=self.datacontenttype,
+            correlationid=self.correlationid,
+            tenantid=self.tenantid,
+            data=self.data,
+        )
+
+    @classmethod
+    def from_envelope(cls, envelope: CloudEventEnvelope) -> CloudEventStruct:
+        """Construct a ``CloudEventStruct`` from a ``CloudEventEnvelope``."""
+        return cls(
+            specversion=envelope.specversion,
+            id=envelope.id,
+            source=envelope.source,
+            type=envelope.type,
+            time=envelope.time,
+            datacontenttype=envelope.datacontenttype,
+            correlationid=envelope.correlationid,
+            tenantid=envelope.tenantid,
+            data=envelope.data,
+        )
+
 
 _JSON_ENCODER = msgspec.json.Encoder()
 _MSGPACK_ENCODER = msgspec.msgpack.Encoder()
 
 _CLOUDEVENT_JSON_DECODER = msgspec.json.Decoder(type=dict[str, object])
 _CLOUDEVENT_MSGPACK_DECODER = msgspec.msgpack.Decoder(type=dict[str, object])
+_CLOUDEVENT_STRUCT_JSON_DECODER = msgspec.json.Decoder(type=CloudEventStruct)
+_CLOUDEVENT_STRUCT_MSGPACK_DECODER = msgspec.msgpack.Decoder(type=CloudEventStruct)
+
+
+def encode_cloudevent_struct_json(event: CloudEventStruct) -> bytes:
+    """Encode a typed ``CloudEventStruct`` to UTF-8 JSON bytes.
+
+    Args:
+        event: Typed CloudEventStruct instance.
+
+    Returns:
+        UTF-8 JSON wire bytes.
+    """
+    return _JSON_ENCODER.encode(event)
+
+
+def decode_cloudevent_struct_json(data: bytes | bytearray) -> CloudEventStruct:
+    """Decode UTF-8 JSON bytes into a schema-validated ``CloudEventStruct``.
+
+    Args:
+        data: Raw UTF-8 JSON byte buffer.
+
+    Returns:
+        Validated ``CloudEventStruct`` instance.
+
+    Raises:
+        msgspec.DecodeError: If input is malformed JSON.
+        msgspec.ValidationError: If required CloudEvent fields are missing or mistyped.
+    """
+    return _CLOUDEVENT_STRUCT_JSON_DECODER.decode(data)
+
+
+def encode_cloudevent_struct_msgpack(event: CloudEventStruct) -> bytes:
+    """Encode a typed ``CloudEventStruct`` to binary MessagePack bytes.
+
+    Args:
+        event: Typed CloudEventStruct instance.
+
+    Returns:
+        Binary MessagePack wire bytes.
+    """
+    return _MSGPACK_ENCODER.encode(event)
+
+
+def decode_cloudevent_struct_msgpack(data: bytes | bytearray) -> CloudEventStruct:
+    """Decode binary MessagePack bytes into a schema-validated ``CloudEventStruct``.
+
+    Args:
+        data: Raw MessagePack byte buffer.
+
+    Returns:
+        Validated ``CloudEventStruct`` instance.
+
+    Raises:
+        msgspec.DecodeError: If input is malformed MessagePack.
+        msgspec.ValidationError: If required CloudEvent fields are missing or mistyped.
+    """
+    return _CLOUDEVENT_STRUCT_MSGPACK_DECODER.decode(data)
 
 
 @singledispatch
