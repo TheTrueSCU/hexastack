@@ -326,6 +326,20 @@ def test_duckdb_repository_views_parquet_and_csv(tmp_path: Path):
         assert "v-2" in csv_content
 
 
+def test_duckdb_repository_attach_sqlite_sql_generation(tmp_path: Path) -> None:
+    """Verify attach_sqlite emits properly quoted ATTACH SQL hermetically."""
+    sqlite_file = tmp_path / "test.db"
+    repo = DuckDbRepository[dict, int](
+        database=":memory:",
+        table_name="local_table",
+        auto_create_table=False,
+    )
+    with repo, patch.object(repo, "execute") as mock_execute:
+        repo.attach_sqlite(sqlite_file, schema_name="ext_sqlite")
+    expected_sql = f"ATTACH '{sqlite_file}' AS \"ext_sqlite\" (TYPE SQLITE)"
+    mock_execute.assert_called_once_with(expected_sql)
+
+
 def test_duckdb_repository_attach_sqlite(tmp_path: Path):
     """Verify attaching an external SQLite database into DuckDB."""
     sqlite_file = tmp_path / "test.db"
@@ -341,7 +355,15 @@ def test_duckdb_repository_attach_sqlite(tmp_path: Path):
         auto_create_table=False,
     )
     with repo:
-        repo.attach_sqlite(sqlite_file, schema_name="ext_sqlite")
+        try:
+            repo.attach_sqlite(sqlite_file, schema_name="ext_sqlite")
+        except DatabaseError as exc:
+            err = str(exc).lower()
+            if "sqlite_scanner" in err and (
+                "timed out" in err or "http" in err or "network" in err or "ssl" in err
+            ):
+                pytest.skip(f"DuckDB sqlite_scanner extension unavailable: {exc}")
+            raise
         rows = repo.query("SELECT * FROM ext_sqlite.users ORDER BY id")
         assert len(rows) == 2
         assert rows[0]["name"] == "Alice"
