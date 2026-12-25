@@ -116,6 +116,7 @@ hexastack_events/
 
 - `encode_cloudevent_bytes(envelope)` / `decode_cloudevent_bytes(data)`: Optimized UTF-8 JSON encoding.
 - `encode_cloudevent_msgpack(envelope)` / `decode_cloudevent_msgpack(data)`: Binary MessagePack encoding.
+- `CloudEventStruct`: Frozen `msgspec.Struct` CloudEvents 1.0 envelope with strict schema-validated codecs (`encode_cloudevent_struct_json` / `decode_cloudevent_struct_json` and `encode_cloudevent_struct_msgpack` / `decode_cloudevent_struct_msgpack`) plus `from_envelope()` / `to_envelope()`.
 - `MsgspecEnvelopeSerializer`: Reusable wire serialization adapter (used internally by `NatsJetStreamEventBusAdapter`).
 
 ---
