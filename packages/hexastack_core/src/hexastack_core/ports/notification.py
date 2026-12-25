@@ -5,6 +5,8 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from enum import Enum
 
+from hexastack_core.ports.composite import ExecutionMode, any_true, consolidate
+
 
 class NotificationPriority(Enum):
     """Notification urgency level mapped to transport delivery mechanisms.
@@ -30,6 +32,7 @@ class NotificationPort(ABC):
     """
 
     @abstractmethod
+    @consolidate(any_true, execution=ExecutionMode.PARALLEL, fail_fast=False)
     def notify(
         self,
         title: str,

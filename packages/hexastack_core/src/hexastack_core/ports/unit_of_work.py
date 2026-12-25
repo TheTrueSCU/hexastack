@@ -3,8 +3,10 @@ from types import TracebackType
 from typing import Self
 
 from hexastack_core.domain import UnitOfWorkError
+from hexastack_core.ports.composite import single_adapter_only
 
 
+@single_adapter_only
 class UnitOfWorkPort(ABC):
     """Abstract port interface defining Unit of Work transactional boundaries.
 
@@ -51,6 +53,7 @@ class UnitOfWorkPort(ABC):
         """Roll back all pending transactional changes."""
 
 
+@single_adapter_only
 class AsyncUnitOfWorkPort(ABC):
     """Abstract port interface defining asynchronous Unit of Work transactional boundaries."""
 

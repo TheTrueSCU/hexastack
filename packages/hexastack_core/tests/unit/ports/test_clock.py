@@ -5,6 +5,7 @@ import pytest
 
 from hexastack_core.adapters.clock import FrozenClock
 from hexastack_core.ports.clock import ClockPort
+from hexastack_core.ports.composite import is_single_adapter_only
 
 
 def test_clock_port_contract():
@@ -29,3 +30,8 @@ def test_clock_port_abstract_methods() -> None:
     abstracts = ClockPort.__abstractmethods__
     diff = expected.difference(abstracts)
     assert len(diff) == 0
+
+
+def test_clock_port_is_single_adapter_only() -> None:
+    """Verify ClockPort forbids compositing via @single_adapter_only."""
+    assert is_single_adapter_only(ClockPort) is True

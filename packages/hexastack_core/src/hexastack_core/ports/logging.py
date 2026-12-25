@@ -1,6 +1,8 @@
 from abc import ABC, abstractmethod
 from typing import TypeAlias
 
+from hexastack_core.ports.composite import consolidate, ignore_results
+
 Extras: TypeAlias = dict[str, object]
 
 
@@ -13,6 +15,7 @@ class LoggingPort(ABC):
     """
 
     @abstractmethod
+    @consolidate(ignore_results, fail_fast=False)
     def critical(
         self,
         message: str,
@@ -22,10 +25,12 @@ class LoggingPort(ABC):
         """Log a critical-level message with optional exception context."""
 
     @abstractmethod
+    @consolidate(ignore_results, fail_fast=False)
     def debug(self, message: str, extra: Extras | None = None) -> None:
         """Log a debug-level message."""
 
     @abstractmethod
+    @consolidate(ignore_results, fail_fast=False)
     def error(
         self,
         message: str,
@@ -35,10 +40,12 @@ class LoggingPort(ABC):
         """Log an error-level message with optional exception context."""
 
     @abstractmethod
+    @consolidate(ignore_results, fail_fast=False)
     def info(self, message: str, extra: Extras | None = None) -> None:
         """Log an info-level message."""
 
     @abstractmethod
+    @consolidate(ignore_results, fail_fast=False)
     def warning(self, message: str, extra: Extras | None = None) -> None:
         """Log a warning-level message."""
 

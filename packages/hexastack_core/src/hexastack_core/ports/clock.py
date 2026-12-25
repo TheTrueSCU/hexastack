@@ -1,7 +1,10 @@
 from abc import ABC, abstractmethod
 from datetime import datetime
 
+from hexastack_core.ports.composite import single_adapter_only
 
+
+@single_adapter_only
 class ClockPort(ABC):
     """Abstract interface for system time operations.
 

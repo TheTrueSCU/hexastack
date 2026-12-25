@@ -11,7 +11,29 @@ from hexastack_core.ports.circuit_breaker import (
     CircuitState,
 )
 from hexastack_core.ports.clock import ClockPort
-from hexastack_core.ports.container import ContainerPort
+from hexastack_core.ports.composite import (
+    CompositeConfigurationError,
+    Consolidator,
+    ExecutionMode,
+    StopPredicate,
+    all_true,
+    any_true,
+    concat_lists,
+    consolidate,
+    first_non_none,
+    get_consolidator,
+    get_consolidators,
+    get_execution_mode,
+    get_fail_fast,
+    get_stop_predicate,
+    ignore_results,
+    is_single_adapter_only,
+    last_result,
+    merge_dicts,
+    register_consolidator,
+    single_adapter_only,
+)
+from hexastack_core.ports.container import ConflictPolicy, ContainerPort
 from hexastack_core.ports.context import ContextVarPort, TokenPort
 from hexastack_core.ports.identity import IdObfuscatorPort
 from hexastack_core.ports.leader_election import (
@@ -47,6 +69,8 @@ from hexastack_core.ports.unit_of_work import (
 )
 
 __all__ = [
+    "all_true",
+    "any_true",
     "AsyncCachePort",
     "AsyncCircuitBreakerPort",
     "AsyncLeaderElectionPort",
@@ -60,14 +84,30 @@ __all__ = [
     "CircuitBreakerPort",
     "CircuitState",
     "ClockPort",
+    "CompositeConfigurationError",
+    "concat_lists",
+    "ConflictPolicy",
+    "consolidate",
+    "Consolidator",
     "ContainerPort",
     "ContextVarPort",
+    "ExecutionMode",
     "Extras",
+    "first_non_none",
+    "get_consolidator",
+    "get_consolidators",
+    "get_execution_mode",
+    "get_fail_fast",
+    "get_stop_predicate",
     "IdObfuscatorPort",
+    "ignore_results",
+    "is_single_adapter_only",
+    "last_result",
     "LeaderElectionPort",
     "LlmProviderPort",
     "LockPort",
     "LoggingPort",
+    "merge_dicts",
     "Metadata",
     "MetricsPort",
     "NotificationPort",
@@ -75,9 +115,12 @@ __all__ = [
     "PresenterPort",
     "PresignedStoragePort",
     "RateLimiterPort",
+    "register_consolidator",
     "RemoteExecResult",
     "RemoteExecutionPort",
     "RepositoryPort",
+    "single_adapter_only",
+    "StopPredicate",
     "StoragePort",
     "TokenPort",
     "UnitOfWorkPort",

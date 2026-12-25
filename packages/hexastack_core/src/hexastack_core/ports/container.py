@@ -9,7 +9,22 @@ Notes/Architectural Intent:
 
 from __future__ import annotations
 
+from enum import StrEnum
 from typing import Protocol, overload, runtime_checkable
+
+
+class ConflictPolicy(StrEnum):
+    """Policy governing duplicate port registrations in a DI container.
+
+    Notes/Architectural Intent:
+        ``REPLACE`` remains the default to preserve backward compatibility with
+        existing bindings and ``rodi.Container``. Opt into ``RAISE`` for critical
+        singletons and ``COMPOSITE`` for uniform fan-out ports.
+    """
+
+    REPLACE = "replace"
+    RAISE = "raise"
+    COMPOSITE = "composite"
 
 
 @runtime_checkable
@@ -139,5 +154,6 @@ class ContainerPort(Protocol):
 
 
 __all__ = [
+    "ConflictPolicy",
     "ContainerPort",
 ]
