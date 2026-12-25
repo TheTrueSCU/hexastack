@@ -10,6 +10,7 @@ Notes/Architectural Intent:
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from typing import Any
 
 AXE_CORE_CDN_URL = "https://cdnjs.cloudflare.com/ajax/libs/axe-core/4.10.2/axe.min.js"
@@ -223,11 +224,75 @@ async def assert_wcag_and_layout(
         raise AssertionError(msg)
 
 
+def switch_view_and_wait(
+    switch_target: Any,
+    ready_locator: Any,
+    *,
+    narrator: Any | None = None,
+    caption: str | None = None,
+    click_fn: Callable[[Any], Any] | None = None,
+    expect_fn: Callable[[Any], Any] | None = None,
+    timeout_ms: int = 20000,
+) -> None:
+    """Click a view-switcher control and wait reliably for its target element.
+
+    Retries the click once if a background websocket re-render (e.g. NiceGUI)
+    swallows the initial click before the panel swaps.
+
+    Args:
+        switch_target: Playwright ``Locator`` for the tab, button, or link that
+            triggers the view switch.
+        ready_locator: Playwright ``Locator`` expected to become visible once
+            the target view has mounted.
+        narrator: Optional ``WebNarrator`` / ``SplitViewNarrator`` used to click
+            with narration and optional ``caption``.
+        caption: Optional narration caption passed to ``narrator.click``.
+        click_fn: Optional custom click callable (e.g.
+            ``lambda loc: smart_click(page, loc)``). Takes precedence over
+            ``narrator`` when both are provided.
+        expect_fn: Optional Playwright ``expect`` callable. Lazily imports
+            ``playwright.sync_api.expect`` when omitted.
+        timeout_ms: Maximum wait time in milliseconds for ``ready_locator`` on
+            the retry attempt (the initial attempt waits half, minimum 3000 ms).
+
+    Raises:
+        AssertionError: If ``ready_locator`` does not become visible after the
+            initial click and one retry.
+
+    Notes/Architectural Intent:
+        Generalized from NiceGUI dashboard E2E tests so both raw Playwright
+        tests (via ``click_fn`` or direct ``.click()``) and narrated demos
+        (via ``narrator``) share the same retry-on-rerender contract without
+        requiring Playwright at module import time.
+    """
+    if expect_fn is None:
+        from playwright.sync_api import expect as expect_fn
+
+    if click_fn is not None:
+        click_fn(switch_target)
+    elif narrator is not None:
+        if caption is not None:
+            narrator.click(switch_target, caption=caption)
+        else:
+            narrator.click(switch_target)
+    else:
+        switch_target.click()
+
+    half_timeout = max(timeout_ms // 2, 3000)
+    try:
+        expect_fn(ready_locator).to_be_visible(timeout=half_timeout)
+    except AssertionError:
+        # Retry once in case a background refresh swapped the element mid-click.
+        switch_target.click()
+        expect_fn(ready_locator).to_be_visible(timeout=timeout_ms)
+
+
 __all__ = [
     "assert_layout_geometry_invariants",
     "assert_wcag_and_layout",
     "AXE_CORE_CDN_URL",
     "run_axe_scan",
+    "switch_view_and_wait",
     "wait_for_responsive_grid_mode",
     "wait_for_ui_settle",
 ]

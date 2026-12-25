@@ -12,6 +12,7 @@ import pytest
 from hexaqual.adapters.testing import WebNarrator
 from playwright.sync_api import Page, expect
 
+from hexastack_ui.adapters.e2e import switch_view_and_wait
 from tests.e2e.test_ui_accessibility import run_axe_scan
 
 
@@ -35,17 +36,16 @@ def test_devtools_resource_topology(
     # --8<-- [start:devtools-topology-demo]
     demo.goto(devtools_server, caption="Welcome to Hexastack Interactive DevTools")
 
-    # Step 1: Navigate to Resource Topology tab
-    demo.click(
-        page.get_by_text("Resource Topology"),
-        caption="Navigating to the Resource Interconnect Topology visualizer",
-    )
-
-    # Step 2: Verify section heading and explanatory description
+    # Step 1: Navigate to Resource Topology tab and verify section heading
     heading = page.locator(
         ".hx-section-heading", has_text="Resource Interconnect Topology"
     )
-    expect(heading).to_be_visible()
+    switch_view_and_wait(
+        page.get_by_text("Resource Topology"),
+        heading,
+        narrator=demo,
+        caption="Navigating to the Resource Interconnect Topology visualizer",
+    )
 
     description = page.get_by_text(
         "Interactive architectural interconnect graph across entrypoints"
