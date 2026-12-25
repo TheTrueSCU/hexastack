@@ -11,11 +11,13 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from enum import StrEnum
+from typing import TypeAlias, TypeVar
 
 from hexastack_core.exceptions import HexastackError
 
-type Consolidator = Callable[[Sequence[object]], object]
-type StopPredicate = Callable[[object], bool]
+Consolidator: TypeAlias = Callable[[Sequence[object]], object]
+StopPredicate: TypeAlias = Callable[[object], bool]
+_F = TypeVar("_F", bound=Callable[..., object])
 
 
 class ExecutionMode(StrEnum):
@@ -222,13 +224,13 @@ def is_single_adapter_only(port: object) -> bool:
     return bool(getattr(port, _SINGLE_ADAPTER_ATTR, False))
 
 
-def consolidate[F: Callable[..., object]](
+def consolidate(  # noqa: UP047
     consolidator: Consolidator,
     *,
     execution: ExecutionMode = ExecutionMode.SEQUENTIAL,
     fail_fast: bool = True,
     stop_when: StopPredicate | None = None,
-) -> Callable[[F], F]:
+) -> Callable[[_F], _F]:
     """Attach a result consolidator and execution policy directly to a port method.
 
     Args:
@@ -254,7 +256,7 @@ def consolidate[F: Callable[..., object]](
         registry. Works in either order with ``@abstractmethod``.
     """
 
-    def _decorator(method: F) -> F:
+    def _decorator(method: _F) -> _F:
         setattr(method, _METHOD_CONSOLIDATOR_ATTR, consolidator)
         setattr(method, _METHOD_EXECUTION_ATTR, execution)
         setattr(method, _METHOD_FAIL_FAST_ATTR, fail_fast)

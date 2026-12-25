@@ -277,7 +277,7 @@ async def test_composite_async_dispatch_and_errors() -> None:
     """Verify async method fan-out, ordering, and error handling."""
 
     class _FastAsyncPort:
-        @consolidate(lambda rs: list(rs), fail_fast=True)
+        @consolidate(list, fail_fast=True)
         async def async_notify(self, msg: str) -> str:
             return msg
 
@@ -366,9 +366,7 @@ def test_composite_sync_parallel_preserves_order_and_errors() -> None:
     """Verify sync PARALLEL executes adapters and preserves registration order."""
 
     class _ParallelFastPort:
-        @consolidate(
-            lambda rs: list(rs), execution=ExecutionMode.PARALLEL, fail_fast=True
-        )
+        @consolidate(list, execution=ExecutionMode.PARALLEL, fail_fast=True)
         def check(self, value: str) -> bool:
             return False
 
@@ -395,9 +393,7 @@ async def test_composite_async_parallel_preserves_order_and_errors() -> None:
     """Verify async PARALLEL gathers concurrently in registration order."""
 
     class _ParallelFastAsyncPort:
-        @consolidate(
-            lambda rs: list(rs), execution=ExecutionMode.PARALLEL, fail_fast=True
-        )
+        @consolidate(list, execution=ExecutionMode.PARALLEL, fail_fast=True)
         async def async_notify(self, msg: str) -> str:
             return msg
 
