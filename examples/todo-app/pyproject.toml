@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
     "hexastack[all]",
+    "meteorjson[orjson]>=3.13.0,<4",
 ]
 
 [project.scripts]
@@ -62,6 +63,7 @@ convention = "google"
 "**/tests/**/*.py" = ["ARG", "D", "E501", "S101", "S105"]
 
 [tool.uv]
+exclude-dependencies = ["orjson"]
 override-dependencies = [
     "mako>=1.4.2",
     "mcp<2",
