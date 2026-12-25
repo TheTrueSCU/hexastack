@@ -1,5 +1,19 @@
 # CHANGELOG
 
+## v0.15.0 (2026-12-24)
+
+### Features
+- **Smart Composite Adapter & `ConflictPolicy` (`hexastack-core`, `#347`)**: Added `ConflictPolicy` (`REPLACE` | `RAISE` | `COMPOSITE`) in `hexastack_core.ports.container`, `Any`-free port-layer contracts in `hexastack_core.ports.composite` (built-in consolidators including `ignore_results`, `@consolidate(fn, *, execution=..., fail_fast=..., stop_when=...)`, `@single_adapter_only`, `CompositeConfigurationError`, copy-safe `register_consolidator`), flattening `CompositeAdapter` / `compose_adapters` with `SEQUENTIAL` / `SHORT_CIRCUIT` / `PARALLEL` dispatch, `MicroContainer` `on_conflict` support, ADR-021, developer guide, and per-port contract tests for `NotificationPort`, `LoggingPort`, `MetricsPort`, `ClockPort`, `UnitOfWorkPort`, and `AsyncUnitOfWorkPort`.
+- **Generalized `switch_view_and_wait` E2E Helper (`hexastack-ui`, `#346`)**: Added `hexastack_ui.adapters.e2e.switch_view_and_wait` supporting `click_fn`, `narrator` + optional `caption`, or direct `.click()` fallback with retry-once-on-`AssertionError` semantics, and adopted it across `tests/e2e/`.
+
+### Security, Testing & Tooling
+- **Replace `orjson` in `examples/todo-app` (`#349`)**: Mirrored root `pyproject.toml` with `meteorjson[orjson]>=3.13.0,<4` and `exclude-dependencies = ["orjson"]`, clearing Dependabot alerts `#208`, `#211`, `#212`, and `#213` (and OpenSSF Scorecard `VulnerabilitiesID` `#224`).
+- **Hermetic DuckDB Test (`hexastack-db`, `#350`)**: Added offline SQL-quoting unit test for `attach_sqlite` and graceful skip when the `sqlite_scanner` extension cannot be fetched.
+- **Dependencies (`#348`)**: Bumped `hexaqual` from `0.17.0` to `0.17.1`.
+
+### Packaging
+- Lockstep bump across all 18 workspace packages to `0.15.0`.
+
 ## v0.14.4 (2026-12-17)
 
 ### Features & Security
