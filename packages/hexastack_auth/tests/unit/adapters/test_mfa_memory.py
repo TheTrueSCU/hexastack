@@ -91,9 +91,12 @@ class TestInMemoryCredentialRepository:
             repo.update_sign_count("missing", 1)
 
         # Owner-scoped delete prevents cross-user revocation
-        assert repo.delete("c1", user_id="bob") is False
-        assert repo.delete("c1", user_id="alice") is True
-        assert repo.delete("c1") is False
+        wrong_owner_deleted = repo.delete("c1", user_id="bob")
+        assert wrong_owner_deleted is False
+        deleted = repo.delete("c1", user_id="alice")
+        assert deleted is True
+        second_delete = repo.delete("c1")
+        assert second_delete is False
 
 
 class TestInMemoryTotpRepository:

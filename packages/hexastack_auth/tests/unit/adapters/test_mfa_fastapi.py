@@ -151,7 +151,8 @@ def test_passkey_lifecycle_endpoints() -> None:
 
     deleted = client.delete("/auth/passkeys/alice/cred-1")
     assert deleted.status_code == 200
-    assert client.delete("/auth/passkeys/alice/cred-1").status_code == 404
+    missing_delete = client.delete("/auth/passkeys/alice/cred-1")
+    assert missing_delete.status_code == 404
 
 
 def test_totp_and_recovery_code_endpoints() -> None:
