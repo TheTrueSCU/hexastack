@@ -142,14 +142,88 @@ class OAuthProviderError(AuthError):
         super().__init__(f"OAuth2 provider '{provider}' error: {message}")
 
 
+class MfaError(AuthError):
+    """Base domain exception for multi-factor authentication and passkey errors.
+
+    Notes/Architectural Intent:
+        Groups TOTP, recovery-code, and WebAuthn/FIDO2 failures under a common
+        domain exception so presentation layers can map MFA errors uniformly.
+    """
+
+
+class InvalidMfaCodeError(AuthenticationError, MfaError):
+    """Exception raised when a submitted TOTP or recovery code is invalid.
+
+    Notes/Architectural Intent:
+        Extends AuthenticationError to trigger 401 Unauthorized without revealing
+        whether the failure was due to a wrong code, malformed input, or unknown user.
+    """
+
+
+class MfaReplayError(AuthenticationError, MfaError):
+    """Exception raised when a previously accepted TOTP code or recovery code is reused.
+
+    Notes/Architectural Intent:
+        Prevents replay of captured one-time passwords within the same RFC 6238 time-step.
+    """
+
+
+class PasskeyError(AuthenticationError, MfaError):
+    """Exception raised when WebAuthn/FIDO2 registration or assertion verification fails.
+
+    Notes/Architectural Intent:
+        Encapsulates upstream WebAuthn verifier errors behind a domain authentication failure.
+    """
+
+
+class ChallengeExpiredError(PasskeyError):
+    """Exception raised when a WebAuthn challenge is missing, already consumed, or expired.
+
+    Notes/Architectural Intent:
+        Enforces single-use, short-lived ceremony challenges to prevent replay attacks.
+    """
+
+
+class CloneDetectedError(PasskeyError):
+    """Exception raised when a WebAuthn authenticator sign counter regresses.
+
+    Notes/Architectural Intent:
+        Signals potential cloned hardware security keys per WebAuthn §7.2 step 21.
+    """
+
+
+class CredentialNotFoundError(MfaError):
+    """Exception raised when a referenced WebAuthn credential does not exist.
+
+    Notes/Architectural Intent:
+        Distinguishes missing credential identifiers during authentication or revocation.
+    """
+
+    def __init__(self, credential_id: str) -> None:
+        """Initialize with the missing credential identifier.
+
+        Args:
+            credential_id: Base64url-encoded WebAuthn credential ID.
+        """
+        self.credential_id = credential_id
+        super().__init__(f"WebAuthn credential '{credential_id}' not found.")
+
+
 __all__ = [
     "AccountInactiveError",
     "AuthError",
+    "ChallengeExpiredError",
+    "CloneDetectedError",
+    "CredentialNotFoundError",
     "InsufficientPermissionsError",
     "InvalidCredentialsError",
+    "InvalidMfaCodeError",
     "InvalidTokenError",
     "InvalidWebhookSignatureError",
+    "MfaError",
+    "MfaReplayError",
     "OAuthProviderError",
+    "PasskeyError",
     "PasswordHashError",
     "TokenExpiredError",
     "UserAlreadyExistsError",
