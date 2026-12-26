@@ -133,6 +133,28 @@ pip install hexastack-flow
 
 ---
 
+## ⚡ In-Step Parallel Fan-Out (`hexaqueue-executors`)
+
+Individual workflow or saga steps can fan out item batches across a Hexaqueue cluster using `fan_out_step()` or `create_hexaqueue_executor()` (loaded lazily via `require_dependency`):
+
+```python
+from hexastack_flow.adapters.runners import create_hexaqueue_executor, fan_out_step
+
+# Quick one-call fan-out (creates & closes HexaqueueExecutor automatically)
+results = fan_out_step(
+    process_invoice,
+    invoices,
+    cluster_url="http://localhost:8000",
+    team_id="billing",
+)
+
+# Or reuse an injected executor (e.g. ThreadPoolExecutor in local tests)
+with create_hexaqueue_executor(cluster_url="http://localhost:8000") as executor:
+    results = fan_out_step(process_invoice, invoices, executor=executor)
+```
+
+---
+
 ## 📄 License
 
 Apache 2.0

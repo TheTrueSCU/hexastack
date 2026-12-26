@@ -199,3 +199,29 @@ with uow:
 
 print(f"Created user {user.id} at {user.created_at}")
 ```
+
+---
+
+## 7. Distributed Analytics via `hexaqueue-executors`
+
+`DistributedAnalyticsAdapter` implements `PolarsProjectionPort` by delegating SQL queries to `hexaqueue_executors.HexaqueueDuckDBExecutor` (loaded lazily via `require_dependency`). CQRS query handlers stay unchanged whether running locally or across a Hexaqueue cluster:
+
+```python
+from hexastack_db.adapters import DistributedAnalyticsAdapter
+
+adapter = DistributedAnalyticsAdapter(
+    cluster_url="http://localhost:8000",
+    sources=["part-0.parquet", "part-1.parquet"],
+    partitions=2,
+)
+
+df = adapter.execute_polars("SELECT region, SUM(amount) AS total FROM read_parquet(?) GROUP BY region")
+table = adapter.execute_arrow("SELECT region, SUM(amount) AS total FROM read_parquet(?) GROUP BY region")
+export = adapter.export("SELECT region, SUM(amount) AS total FROM read_parquet(?) GROUP BY region", format="arrow_ipc")
+```
+
+Install the optional executor dependency alongside analytics extras:
+
+```bash
+pip install "hexastack-db[analytics]" "hexaqueue-executors[duckdb]"
+```

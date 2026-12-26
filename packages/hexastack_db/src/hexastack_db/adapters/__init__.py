@@ -8,6 +8,9 @@ from hexastack_db.adapters.contracts import (
     ColumnarContractValidator,
     synthesize_polars_strategy,
 )
+from hexastack_db.adapters.distributed_analytics import (
+    DistributedAnalyticsAdapter,
+)
 from hexastack_db.adapters.duckdb import (
     AsyncDuckDbRepository,
     DuckDbRepository,
@@ -34,6 +37,7 @@ __all__ = [
     "AsyncSqlAlchemyUnitOfWork",
     "ColumnarContractValidator",
     "create_vector_table",
+    "DistributedAnalyticsAdapter",
     "DuckDbRepository",
     "PgVectorStoreAdapter",
     "PolarsColumnarAdapter",
