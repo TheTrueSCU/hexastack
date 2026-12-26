@@ -67,9 +67,18 @@ class HexaqueueWorkflowOrchestratorAdapter(CqrsWorkflowOrchestratorPort):
             package="hexastack-flow",
             feature_name="HexaqueueWorkflowOrchestratorAdapter",
         )
+        hexaqueue_client = require_dependency(
+            "hexaqueue_client",
+            extra="hexaqueue",
+            package="hexastack-flow",
+            feature_name="HexaqueueWorkflowOrchestratorAdapter",
+        )
 
         self._cluster_url = cluster_url.rstrip("/")
         self._event_bus = event_bus
+        self._client_response_error: type[Exception] = (
+            hexaqueue_client.ClientResponseError
+        )
 
         headers: dict[str, str] = {
             "Content-Type": "application/json",
@@ -82,6 +91,14 @@ class HexaqueueWorkflowOrchestratorAdapter(CqrsWorkflowOrchestratorPort):
             base_url=self._cluster_url,
             headers=headers,
             timeout=timeout_seconds,
+        )
+        self._sdk = hexaqueue_client.HttpHexaqueueClient(
+            hexaqueue_client.ClientConfig(
+                base_url=self._cluster_url,
+                api_token=token,
+                timeout_seconds=timeout_seconds,
+            ),
+            client=self._client,
         )
 
     def _to_definition(self, workflow: Any) -> WorkflowDefinition:
@@ -154,14 +171,14 @@ class HexaqueueWorkflowOrchestratorAdapter(CqrsWorkflowOrchestratorPort):
         wf_def = self._to_definition(workflow)
         spec = self.compile_workflow(wf_def, initial_inputs)
 
-        resp = self._client.post("/api/v1/runs", json=spec)
-        if resp.status_code not in (200, 201):
+        try:
+            data = self._sdk._request("POST", "/api/v1/runs", payload=spec)
+        except self._client_response_error as exc:
             raise WorkflowError(
-                f"Failed to submit workflow run to Hexaqueue: {resp.text}"
-            )
+                f"Failed to submit workflow run to Hexaqueue: {exc}"
+            ) from exc
 
-        data = resp.json()
-        run_id = str(data.get("id", ""))
+        run_id = str(data.get("id", "")) if isinstance(data, dict) else ""
         started_at = datetime.now(UTC)
 
         if self._event_bus is not None:
@@ -199,11 +216,12 @@ class HexaqueueWorkflowOrchestratorAdapter(CqrsWorkflowOrchestratorPort):
         """
         wf_def = self._to_definition(workflow)
         body = {"patch_inputs": patch_inputs or {}}
-        resp = self._client.post(f"/api/v1/runs/{run_id}/resume", json=body)
-        if resp.status_code == 404:
-            raise WorkflowError(f"Workflow run '{run_id}' not found.")
-        if resp.status_code not in (200, 202):
-            raise WorkflowError(f"Failed to resume workflow run: {resp.text}")
+        try:
+            self._sdk._request("POST", f"/api/v1/runs/{run_id}/resume", payload=body)
+        except self._client_response_error as exc:
+            if getattr(exc, "status_code", None) == 404:
+                raise WorkflowError(f"Workflow run '{run_id}' not found.") from exc
+            raise WorkflowError(f"Failed to resume workflow run: {exc}") from exc
 
         started_at = datetime.now(UTC)
         terminal_state = self._stream_or_poll_run(run_id, wf_def.name)
@@ -232,13 +250,16 @@ class HexaqueueWorkflowOrchestratorAdapter(CqrsWorkflowOrchestratorPort):
         """
         wf_def = self._to_definition(workflow)
         body = {"reason": reason}
-        resp = self._client.post(f"/api/v1/runs/{run_id}/cancel", json=body)
-        if resp.status_code == 404:
-            raise WorkflowError(f"Workflow run '{run_id}' not found.")
-        if resp.status_code not in (200, 202):
-            raise WorkflowError(f"Failed to abort workflow run: {resp.text}")
+        try:
+            raw_data = self._sdk._request(
+                "POST", f"/api/v1/runs/{run_id}/cancel", payload=body
+            )
+        except self._client_response_error as exc:
+            if getattr(exc, "status_code", None) == 404:
+                raise WorkflowError(f"Workflow run '{run_id}' not found.") from exc
+            raise WorkflowError(f"Failed to abort workflow run: {exc}") from exc
 
-        data = resp.json() if resp.text else {}
+        data = raw_data if isinstance(raw_data, dict) else {}
         aborted_at = datetime.now(UTC)
 
         result = self._to_result(data, wf_def.name, aborted_at)
@@ -282,11 +303,12 @@ class HexaqueueWorkflowOrchestratorAdapter(CqrsWorkflowOrchestratorPort):
             "patch_inputs": patch_inputs or {},
             "skip_steps": list(skip_steps or []),
         }
-        resp = self._client.post(f"/api/v1/runs/{run_id}/rewind", json=body)
-        if resp.status_code == 404:
-            raise WorkflowError(f"Workflow run '{run_id}' not found.")
-        if resp.status_code not in (200, 202):
-            raise WorkflowError(f"Failed to rewind workflow run: {resp.text}")
+        try:
+            self._sdk._request("POST", f"/api/v1/runs/{run_id}/rewind", payload=body)
+        except self._client_response_error as exc:
+            if getattr(exc, "status_code", None) == 404:
+                raise WorkflowError(f"Workflow run '{run_id}' not found.") from exc
+            raise WorkflowError(f"Failed to rewind workflow run: {exc}") from exc
 
         started_at = datetime.now(UTC)
         terminal_state = self._stream_or_poll_run(run_id, wf_def.name)
@@ -322,11 +344,14 @@ class HexaqueueWorkflowOrchestratorAdapter(CqrsWorkflowOrchestratorPort):
         spec["allow_unsafe"] = allow_unsafe
         spec["fault_injection"] = fault_names
 
-        resp = self._client.post("/api/v1/runs/simulate", json=spec)
-        if resp.status_code not in (200, 201):
-            raise WorkflowError(f"Simulation failed on Hexaqueue cluster: {resp.text}")
+        try:
+            raw_data = self._sdk._request("POST", "/api/v1/runs/simulate", payload=spec)
+        except self._client_response_error as exc:
+            raise WorkflowError(
+                f"Simulation failed on Hexaqueue cluster: {exc}"
+            ) from exc
 
-        data = resp.json()
+        data = raw_data if isinstance(raw_data, dict) else {}
         now = datetime.now(UTC)
         return self._to_result(data, wf_def.name, now)
 
@@ -420,11 +445,13 @@ class HexaqueueWorkflowOrchestratorAdapter(CqrsWorkflowOrchestratorPort):
 
     def _poll_run_state(self, run_id: str) -> dict[str, Any]:
         """Poll status endpoint for terminal run outcome."""
-        resp = self._client.get(f"/api/v1/runs/{run_id}")
-        if resp.status_code == 404:
-            raise WorkflowError(f"Workflow run '{run_id}' not found.")
-        resp.raise_for_status()
-        return resp.json()
+        try:
+            data = self._sdk._request("GET", f"/api/v1/runs/{run_id}")
+        except self._client_response_error as exc:
+            if getattr(exc, "status_code", None) == 404:
+                raise WorkflowError(f"Workflow run '{run_id}' not found.") from exc
+            raise
+        return data if isinstance(data, dict) else {}
 
     def _to_result(
         self,

@@ -52,11 +52,20 @@ class HexaqueueTaskQueueAdapter(TaskQueuePort, AsyncTaskQueuePort):
             package="hexastack-events",
             feature_name="HexaqueueTaskQueueAdapter",
         )
+        hexaqueue_client = require_dependency(
+            "hexaqueue_client",
+            extra="hexaqueue",
+            package="hexastack-events",
+            feature_name="HexaqueueTaskQueueAdapter",
+        )
 
         self._cluster_url = cluster_url.rstrip("/")
         self._token = token
         self._default_queue = default_queue
         self._timeout = timeout_seconds
+        self._client_response_error: type[Exception] = (
+            hexaqueue_client.ClientResponseError
+        )
 
         headers: dict[str, str] = {"Content-Type": "application/json"}
         if token is not None:
@@ -71,6 +80,15 @@ class HexaqueueTaskQueueAdapter(TaskQueuePort, AsyncTaskQueuePort):
             base_url=self._cluster_url,
             headers=headers,
             timeout=timeout_seconds,
+        )
+        cfg = hexaqueue_client.ClientConfig(
+            base_url=self._cluster_url,
+            api_token=token,
+            timeout_seconds=timeout_seconds,
+        )
+        self._sdk = hexaqueue_client.HttpHexaqueueClient(cfg, client=self._client)
+        self._async_sdk = hexaqueue_client.AsyncHttpHexaqueueClient(
+            cfg, client=self._async_client
         )
 
     def _parse_task_record(self, data: dict[str, Any]) -> TaskRecord:
@@ -125,10 +143,8 @@ class HexaqueueTaskQueueAdapter(TaskQueuePort, AsyncTaskQueuePort):
             "max_attempts": max_attempts,
             "queue": self._default_queue,
         }
-        resp = self._client.post("/api/v1/jobs", json=body)
-        resp.raise_for_status()
-        data = resp.json()
-        return self._parse_task_record(data)
+        data = self._sdk._request("POST", "/api/v1/jobs", payload=body)
+        return self._parse_task_record(data if isinstance(data, dict) else {})
 
     def lease_next(
         self,
@@ -152,12 +168,13 @@ class HexaqueueTaskQueueAdapter(TaskQueuePort, AsyncTaskQueuePort):
             "lease_duration_seconds": lease_duration_seconds,
             "queue": self._default_queue,
         }
-        resp = self._client.post("/api/v1/jobs/lease", json=body)
-        if resp.status_code in (204, 404):
-            return None
-        resp.raise_for_status()
-        data = resp.json()
-        if not data:
+        try:
+            data = self._sdk._request("POST", "/api/v1/jobs/lease", payload=body)
+        except self._client_response_error as exc:
+            if getattr(exc, "status_code", None) in (204, 404):
+                return None
+            raise
+        if not data or not isinstance(data, dict):
             return None
         return self._parse_task_record(data)
 
@@ -169,9 +186,11 @@ class HexaqueueTaskQueueAdapter(TaskQueuePort, AsyncTaskQueuePort):
             worker_id: Optional worker identifier to verify lease ownership.
         """
         body = {"worker_id": worker_id}
-        resp = self._client.post(f"/api/v1/jobs/{task_id}/complete", json=body)
-        if resp.status_code not in (200, 204, 404):
-            resp.raise_for_status()
+        try:
+            self._sdk._request("POST", f"/api/v1/jobs/{task_id}/complete", payload=body)
+        except self._client_response_error as exc:
+            if getattr(exc, "status_code", None) not in (200, 204, 404):
+                raise
 
     def fail(self, task_id: str, error: str, worker_id: str | None = None) -> None:
         """Record a failure for a leased task in Hexaqueue.
@@ -182,9 +201,11 @@ class HexaqueueTaskQueueAdapter(TaskQueuePort, AsyncTaskQueuePort):
             worker_id: Optional worker identifier to verify lease ownership.
         """
         body = {"worker_id": worker_id, "error": error}
-        resp = self._client.post(f"/api/v1/jobs/{task_id}/fail", json=body)
-        if resp.status_code not in (200, 204, 404):
-            resp.raise_for_status()
+        try:
+            self._sdk._request("POST", f"/api/v1/jobs/{task_id}/fail", payload=body)
+        except self._client_response_error as exc:
+            if getattr(exc, "status_code", None) not in (200, 204, 404):
+                raise
 
     def renew_lease(
         self,
@@ -206,8 +227,11 @@ class HexaqueueTaskQueueAdapter(TaskQueuePort, AsyncTaskQueuePort):
             "worker_id": worker_id,
             "lease_duration_seconds": lease_duration_seconds,
         }
-        resp = self._client.post(f"/api/v1/jobs/{task_id}/renew", json=body)
-        return resp.status_code == 200
+        try:
+            self._sdk._request("POST", f"/api/v1/jobs/{task_id}/renew", payload=body)
+            return True
+        except self._client_response_error:
+            return False
 
     async def enqueue_async(
         self,
@@ -226,10 +250,8 @@ class HexaqueueTaskQueueAdapter(TaskQueuePort, AsyncTaskQueuePort):
             "max_attempts": max_attempts,
             "queue": self._default_queue,
         }
-        resp = await self._async_client.post("/api/v1/jobs", json=body)
-        resp.raise_for_status()
-        data = resp.json()
-        return self._parse_task_record(data)
+        data = await self._async_sdk._request("POST", "/api/v1/jobs", payload=body)
+        return self._parse_task_record(data if isinstance(data, dict) else {})
 
     async def lease_next_async(
         self,
@@ -244,32 +266,41 @@ class HexaqueueTaskQueueAdapter(TaskQueuePort, AsyncTaskQueuePort):
             "lease_duration_seconds": lease_duration_seconds,
             "queue": self._default_queue,
         }
-        resp = await self._async_client.post("/api/v1/jobs/lease", json=body)
-        if resp.status_code in (204, 404):
-            return None
-        resp.raise_for_status()
-        data = resp.json()
-        if not data:
+        try:
+            data = await self._async_sdk._request(
+                "POST", "/api/v1/jobs/lease", payload=body
+            )
+        except self._client_response_error as exc:
+            if getattr(exc, "status_code", None) in (204, 404):
+                return None
+            raise
+        if not data or not isinstance(data, dict):
             return None
         return self._parse_task_record(data)
 
     async def complete_async(self, task_id: str, worker_id: str | None = None) -> None:
         """Complete a task asynchronously."""
         body = {"worker_id": worker_id}
-        resp = await self._async_client.post(
-            f"/api/v1/jobs/{task_id}/complete", json=body
-        )
-        if resp.status_code not in (200, 204, 404):
-            resp.raise_for_status()
+        try:
+            await self._async_sdk._request(
+                "POST", f"/api/v1/jobs/{task_id}/complete", payload=body
+            )
+        except self._client_response_error as exc:
+            if getattr(exc, "status_code", None) not in (200, 204, 404):
+                raise
 
     async def fail_async(
         self, task_id: str, error: str, worker_id: str | None = None
     ) -> None:
         """Fail a task attempt asynchronously."""
         body = {"worker_id": worker_id, "error": error}
-        resp = await self._async_client.post(f"/api/v1/jobs/{task_id}/fail", json=body)
-        if resp.status_code not in (200, 204, 404):
-            resp.raise_for_status()
+        try:
+            await self._async_sdk._request(
+                "POST", f"/api/v1/jobs/{task_id}/fail", payload=body
+            )
+        except self._client_response_error as exc:
+            if getattr(exc, "status_code", None) not in (200, 204, 404):
+                raise
 
     async def renew_lease_async(
         self,
@@ -282,8 +313,13 @@ class HexaqueueTaskQueueAdapter(TaskQueuePort, AsyncTaskQueuePort):
             "worker_id": worker_id,
             "lease_duration_seconds": lease_duration_seconds,
         }
-        resp = await self._async_client.post(f"/api/v1/jobs/{task_id}/renew", json=body)
-        return resp.status_code == 200
+        try:
+            await self._async_sdk._request(
+                "POST", f"/api/v1/jobs/{task_id}/renew", payload=body
+            )
+            return True
+        except self._client_response_error:
+            return False
 
     def close(self) -> None:
         """Close synchronous HTTP connection pool."""
