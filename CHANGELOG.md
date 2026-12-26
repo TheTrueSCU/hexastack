@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## v0.16.0 (2026-12-25)
+
+### Features
+- **Columnar Data Contracts (`hexastack-db`, `#268`, `#352`)**: Added pure domain `DataContract`, `FieldContract`, `CompatibilityMode` (`STRICT` / `FORWARD` / `BACKWARD`), `SchemaChange`, `ContractDiff`, `check_contract_compatibility()`, `DataContractValidatorPort`, and `ColumnarContractValidator` (uses `optional_dependency("pandera.polars")` with a native vectorized Polars/Arrow fallback) plus `synthesize_polars_strategy()` and Hypothesis compatibility tests.
+- **Typed `CloudEventStruct` Codecs (`hexastack-events`, `#268`, `#352`)**: Added frozen `CloudEventStruct` (`msgspec.Struct`) with schema-validated JSON and MessagePack encoders/decoders and `from_envelope()` / `to_envelope()`.
+- **Distributed Analytics Bridge (`hexastack-db`, `#265`, `#353`)**: Added `DistributedAnalyticsAdapter(PolarsProjectionPort)` delegating SQL execution to `hexaqueue_executors.HexaqueueDuckDBExecutor` via `require_dependency`, with sync/async Polars, Arrow, and Parquet/Arrow IPC/JSON/CSV exports.
+- **In-Step Workflow Fan-Out (`hexastack-flow`, `#266`, `#353`)**: Added `create_hexaqueue_executor()` and `fan_out_step()` via `require_dependency("hexaqueue_executors", ...)`.
+
+### Packaging & Ecosystem
+- Bumped `hexaqueue` from `0.16.1` to `0.17.0` (`#353`) and mirrored `docs/ecosystem.md` with `hexaqueue-executors`.
+- Lockstep bump across all 18 workspace packages to `0.16.0`.
+
 ## v0.15.0 (2026-12-24)
 
 ### Features
