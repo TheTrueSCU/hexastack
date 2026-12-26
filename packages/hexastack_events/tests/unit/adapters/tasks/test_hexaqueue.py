@@ -14,6 +14,7 @@ from typing import Any
 
 import httpx
 import pytest
+from hexaqueue_client import ClientResponseError
 
 from hexastack_core.domain.exceptions import MissingDependencyError
 from hexastack_events.adapters.tasks.hexaqueue import HexaqueueTaskQueueAdapter
@@ -254,10 +255,10 @@ def test_hexaqueue_parsing_and_error_handling() -> None:
         client=err_client,
     )
 
-    with pytest.raises(httpx.HTTPStatusError):
+    with pytest.raises(ClientResponseError):
         err_adapter.complete("task-1")
 
-    with pytest.raises(httpx.HTTPStatusError):
+    with pytest.raises(ClientResponseError):
         err_adapter.fail("task-1", error="boom")
 
     err_adapter.close()
@@ -279,10 +280,10 @@ async def test_hexaqueue_async_error_handling() -> None:
         async_client=err_async_client,
     )
 
-    with pytest.raises(httpx.HTTPStatusError):
+    with pytest.raises(ClientResponseError):
         await err_adapter.complete_async("task-1")
 
-    with pytest.raises(httpx.HTTPStatusError):
+    with pytest.raises(ClientResponseError):
         await err_adapter.fail_async("task-1", error="boom")
 
     await err_adapter.close_async()
