@@ -11,12 +11,18 @@ Notes/Architectural Intent:
 from __future__ import annotations
 
 import os
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
+from fastapi.openapi.docs import get_redoc_html, get_swagger_ui_html
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.routing import Route
 
 from hexastack_core.domain.exceptions import HexastackError
+from hexastack_fastapi.domain.config import ApiDocsMode
 
 
 class DocumentationNotFoundError(HexastackError):
@@ -74,7 +80,126 @@ def mount_zensical_docs(
     )
 
 
+def resolve_api_docs_urls(
+    mode: ApiDocsMode | str = ApiDocsMode.PUBLIC,
+    *,
+    docs_url: str | None = "/docs",
+    redoc_url: str | None = "/redoc",
+    openapi_url: str | None = "/openapi.json",
+) -> tuple[str | None, str | None, str | None]:
+    """Resolve FastAPI constructor URLs for the requested documentation exposure mode.
+
+    Args:
+        mode: Desired ``ApiDocsMode`` (``public``, ``auth``, or ``disabled``).
+        docs_url: Configured Swagger UI path.
+        redoc_url: Configured ReDoc path.
+        openapi_url: Configured OpenAPI JSON schema path.
+
+    Returns:
+        Tuple of ``(docs_url, redoc_url, openapi_url)`` to pass to ``FastAPI(...)``.
+        Returns ``(None, None, None)`` for both ``auth`` and ``disabled`` so
+        unauthenticated built-in routes are never mounted.
+
+    Raises:
+        ValueError: If ``mode`` is not a valid ``ApiDocsMode``.
+
+    Notes/Architectural Intent:
+        Separating constructor URL resolution from route registration guarantees
+        zero window where public ``/openapi.json`` routes exist on the app.
+    """
+    resolved_mode = ApiDocsMode(mode)
+    if resolved_mode is ApiDocsMode.PUBLIC:
+        return docs_url, redoc_url, openapi_url
+    return None, None, None
+
+
+def _strip_doc_routes(app: FastAPI, paths: tuple[str | None, ...]) -> None:
+    """Remove any existing FastAPI routes matching the supplied documentation paths."""
+    target_paths = {p for p in paths if p}
+    if not target_paths:
+        return
+    app.router.routes[:] = [
+        route
+        for route in app.router.routes
+        if not (isinstance(route, Route) and route.path in target_paths)
+    ]
+
+
+def configure_api_docs(
+    app: FastAPI,
+    *,
+    mode: ApiDocsMode | str = ApiDocsMode.PUBLIC,
+    auth_dependency: Callable[..., Any] | None = None,
+    docs_url: str | None = "/docs",
+    redoc_url: str | None = "/redoc",
+    openapi_url: str | None = "/openapi.json",
+) -> None:
+    """Configure exposure of FastAPI's OpenAPI, Swagger UI, and ReDoc endpoints.
+
+    Args:
+        app: Target FastAPI application.
+        mode: Exposure mode (``public``, ``auth``, or ``disabled``).
+        auth_dependency: FastAPI dependency callable enforced on all docs routes
+            when ``mode == 'auth'``. Required in ``auth`` mode (fails closed).
+        docs_url: Swagger UI path (``None`` skips mounting Swagger UI).
+        redoc_url: ReDoc path (``None`` skips mounting ReDoc).
+        openapi_url: OpenAPI schema JSON path (required for Swagger/ReDoc in ``auth`` mode).
+
+    Raises:
+        ValueError: If ``mode`` is invalid or ``mode == 'auth'`` without ``auth_dependency``.
+
+    Notes/Architectural Intent:
+        Can be called both from ``create_fastapi_app()`` and directly on any
+        existing ``FastAPI`` instance (such as a separate dashboard app) so each
+        service chooses its own exposure posture independently.
+    """
+    resolved_mode = ApiDocsMode(mode)
+    if resolved_mode is ApiDocsMode.PUBLIC:
+        return
+
+    _strip_doc_routes(app, (docs_url, redoc_url, openapi_url))
+    app.docs_url = None
+    app.redoc_url = None
+    app.openapi_url = None
+
+    if resolved_mode is ApiDocsMode.DISABLED:
+        return
+
+    if auth_dependency is None:
+        msg = "auth_dependency must be provided when api_docs_mode='auth' (failing closed)."
+        raise ValueError(msg)
+
+    deps = [Depends(auth_dependency)]
+    effective_openapi = openapi_url or "/openapi.json"
+
+    if openapi_url is not None:
+
+        @app.get(openapi_url, include_in_schema=False, dependencies=deps)
+        async def _protected_openapi() -> JSONResponse:
+            return JSONResponse(content=app.openapi())
+
+    if docs_url is not None:
+
+        @app.get(docs_url, include_in_schema=False, dependencies=deps)
+        async def _protected_swagger_ui() -> HTMLResponse:
+            return get_swagger_ui_html(
+                openapi_url=effective_openapi,
+                title=f"{app.title} - Swagger UI",
+            )
+
+    if redoc_url is not None:
+
+        @app.get(redoc_url, include_in_schema=False, dependencies=deps)
+        async def _protected_redoc() -> HTMLResponse:
+            return get_redoc_html(
+                openapi_url=effective_openapi,
+                title=f"{app.title} - ReDoc",
+            )
+
+
 __all__ = [
+    "configure_api_docs",
     "DocumentationNotFoundError",
     "mount_zensical_docs",
+    "resolve_api_docs_urls",
 ]
