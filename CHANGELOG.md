@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## v0.17.0 (2026-12-26)
+
+### Features
+- **Passkeys (WebAuthn/FIDO2) & TOTP 2FA (`hexastack-auth`, `#331`, `#358`)**: Added pure domain models (`WebAuthnCredential`, `PasskeyChallenge`, `TotpEnrollment`, `MfaRecoveryCode`), MFA/Passkey exception hierarchy, abstract ports (`ChallengeStorePort`, `CredentialRepositoryPort`, `PasskeyPort`, `TotpPort`, `TotpRepositoryPort`), thread-safe in-memory adapters with monotonic `sign_count` clone detection, zero-dependency RFC 6238/4226 `StdlibTotpAdapter` + optional `PyOtpAdapter` (`[totp]`), optional `PyWebAuthnAdapter` (`[webauthn]`), drop-in FastAPI `create_mfa_router()`, and 1:1 parity unit tests.
+- **Typed `hexaqueue-client` Migration (`hexastack-flow`, `hexastack-events`, `#266`, `#356`)**: Migrated `hexastack-flow` and `hexastack-events` onto `hexaqueue-client==0.18.0` and bumped `hexaqueue` to `0.18.0`.
+
+### Tooling & Ecosystem
+- Bumped `hexaqual` to `0.18.0` (`#357`) and mirrored canonical `docs/ecosystem.md` (`#355`).
+- Added `totp` and `webauthn` optional extras to `hexastack-auth` and umbrella `hexastack`.
+- Lockstep bump across all 18 workspace packages to `0.17.0`.
+
 ## v0.16.0 (2026-12-25)
 
 ### Features
