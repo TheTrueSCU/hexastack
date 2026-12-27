@@ -101,3 +101,95 @@ def test_mount_zensical_docs_development_missing_dir_creates_placeholder(
     resp = client.get("/guide/")
     assert resp.status_code == 200
     assert "Documentation building..." in resp.text
+
+
+def test_resolve_api_docs_urls_modes():
+    """Verify resolve_api_docs_urls hides built-in routes for auth and disabled modes."""
+    import pytest
+
+    from hexastack_fastapi.adapters.docs import resolve_api_docs_urls
+    from hexastack_fastapi.domain.config import ApiDocsMode
+
+    public_urls = resolve_api_docs_urls(ApiDocsMode.PUBLIC)
+    assert public_urls == ("/docs", "/redoc", "/openapi.json")
+
+    auth_urls = resolve_api_docs_urls(ApiDocsMode.AUTH)
+    assert auth_urls == (None, None, None)
+
+    disabled_urls = resolve_api_docs_urls(ApiDocsMode.DISABLED)
+    assert disabled_urls == (None, None, None)
+
+    with pytest.raises(ValueError):
+        resolve_api_docs_urls("bogus")
+
+
+def test_configure_api_docs_disabled_returns_404():
+    """Verify disabled mode removes /docs, /redoc, and /openapi.json routes."""
+    from fastapi import FastAPI
+
+    from hexastack_fastapi.adapters.docs import configure_api_docs
+    from hexastack_fastapi.domain.config import ApiDocsMode
+
+    app = FastAPI(title="Disabled Docs App")
+    configure_api_docs(app, mode=ApiDocsMode.DISABLED)
+    client = TestClient(app)
+
+    for path in ("/docs", "/redoc", "/openapi.json"):
+        resp = client.get(path)
+        assert resp.status_code == 404
+
+
+def test_configure_api_docs_auth_requires_dependency_and_enforces_it():
+    """Verify auth mode fails closed without a dependency and gates all doc routes."""
+    import pytest
+    from fastapi import FastAPI, Header, HTTPException
+
+    from hexastack_fastapi.adapters.docs import configure_api_docs
+    from hexastack_fastapi.domain.config import ApiDocsMode
+
+    app_missing = FastAPI(title="Missing Auth")
+    with pytest.raises(ValueError, match="auth_dependency"):
+        configure_api_docs(app_missing, mode=ApiDocsMode.AUTH)
+
+    def _require_token(x_api_token: str | None = Header(default=None)) -> str:
+        if x_api_token != "secret-token":  # pragma: allowlist secret
+            raise HTTPException(status_code=401, detail="Unauthorized")
+        return x_api_token
+
+    app = FastAPI(title="Protected Docs App")
+
+    @app.get("/items")
+    async def list_items() -> dict[str, list[str]]:
+        return {"items": []}
+
+    configure_api_docs(app, mode=ApiDocsMode.AUTH, auth_dependency=_require_token)
+    client = TestClient(app)
+
+    for path in ("/docs", "/redoc", "/openapi.json"):
+        denied = client.get(path)
+        assert denied.status_code == 401
+
+        allowed = client.get(path, headers={"X-API-Token": "secret-token"})
+        assert allowed.status_code == 200
+
+    schema = client.get("/openapi.json", headers={"X-API-Token": "secret-token"}).json()
+    assert "/items" in schema["paths"]
+    assert "/openapi.json" not in schema["paths"]
+    assert "/docs" not in schema["paths"]
+    assert "/redoc" not in schema["paths"]
+
+
+def test_configure_api_docs_public_preserves_routes():
+    """Verify public mode leaves FastAPI's built-in docs endpoints accessible."""
+    from fastapi import FastAPI
+
+    from hexastack_fastapi.adapters.docs import configure_api_docs
+    from hexastack_fastapi.domain.config import ApiDocsMode
+
+    app = FastAPI(title="Public Docs App")
+    configure_api_docs(app, mode=ApiDocsMode.PUBLIC)
+    client = TestClient(app)
+
+    for path in ("/docs", "/redoc", "/openapi.json"):
+        resp = client.get(path)
+        assert resp.status_code == 200

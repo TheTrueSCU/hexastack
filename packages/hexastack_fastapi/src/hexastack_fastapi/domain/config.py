@@ -1,4 +1,20 @@
+from enum import StrEnum
+
 from pydantic import BaseModel, Field
+
+
+class ApiDocsMode(StrEnum):
+    """Exposure mode for FastAPI's auto-generated OpenAPI/Swagger/ReDoc routes.
+
+    Notes/Architectural Intent:
+        Allows each FastAPI application (e.g. an API controller vs. a browser UI)
+        to independently keep docs public, gate them behind an auth dependency,
+        or disable them completely without exposing route schemas anonymously.
+    """
+
+    PUBLIC = "public"
+    AUTH = "auth"
+    DISABLED = "disabled"
 
 
 class CorsConfig(BaseModel):
@@ -94,9 +110,13 @@ class HexastackFastApiConfig(BaseModel):
     title: str = Field(default="Hexastack API")
     version: str = Field(default="0.1.0")
     description: str = Field(default="")
-    docs_url: str = Field(default="/docs")
-    redoc_url: str = Field(default="/redoc")
-    openapi_url: str = Field(default="/openapi.json")
+    docs_url: str | None = Field(default="/docs")
+    redoc_url: str | None = Field(default="/redoc")
+    openapi_url: str | None = Field(default="/openapi.json")
+    api_docs_mode: ApiDocsMode = Field(
+        default=ApiDocsMode.PUBLIC,
+        description="Exposure mode for /docs, /redoc, and /openapi.json: 'public', 'auth', or 'disabled'.",
+    )
     correlation_header: str = Field(default="X-Correlation-ID")
     user_header: str = Field(default="X-User-ID")
     tenant_header: str = Field(default="X-Tenant-ID")
@@ -114,6 +134,7 @@ class HexastackFastApiConfig(BaseModel):
 
 
 __all__ = [
+    "ApiDocsMode",
     "CorsConfig",
     "HealthConfig",
     "HexastackFastApiConfig",

@@ -1,4 +1,6 @@
+from collections.abc import Callable
 from contextlib import asynccontextmanager
+from typing import Any
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -8,9 +10,14 @@ from hexastack_core.ports.container import ContainerPort
 from hexastack_core.ports.logging import LoggingPort
 from hexastack_core.ports.notification import NotificationPort
 from hexastack_cqrs.infra.pipeline import ExecutionPipeline
-from hexastack_fastapi.adapters.docs import mount_zensical_docs
+from hexastack_fastapi.adapters.docs import (
+    configure_api_docs,
+    mount_zensical_docs,
+    resolve_api_docs_urls,
+)
 from hexastack_fastapi.adapters.health import create_health_router
 from hexastack_fastapi.adapters.metrics import create_metrics_router
+from hexastack_fastapi.domain.config import ApiDocsMode
 from hexastack_fastapi.infra.config import HexastackFastApiConfig
 from hexastack_fastapi.infra.exception_handlers import (
     register_exception_handlers,
@@ -37,6 +44,7 @@ def create_fastapi_app(
     exception_registry: ExceptionRegistry | None = None,
     notification_port: NotificationPort | None = None,
     alert_cooldown_seconds: float = 300.0,
+    docs_auth_dependency: Callable[..., Any] | None = None,
 ) -> FastAPI:
     """Factory creating and configuring a FastAPI application integrated with Hexastack.
 
@@ -52,12 +60,14 @@ def create_fastapi_app(
         exception_registry: Optional ExceptionRegistry for domain error mapping.
         notification_port: Optional NotificationPort for real-time 5xx operational alerts.
         alert_cooldown_seconds: Deduplication window in seconds for identical 5xx alerts.
+        docs_auth_dependency: Optional FastAPI dependency callable enforced on OpenAPI/docs
+            routes when ``config.api_docs_mode == ApiDocsMode.AUTH``.
 
     Returns:
         Configured FastAPI application instance.
 
     Raises:
-        None.
+        ValueError: If ``config.api_docs_mode == ApiDocsMode.AUTH`` without ``docs_auth_dependency``.
     """
     cfg = config or HexastackFastApiConfig()
 
@@ -71,15 +81,30 @@ def create_fastapi_app(
             if callable(close_fn):
                 close_fn()
 
+    docs_url, redoc_url, openapi_url = resolve_api_docs_urls(
+        cfg.api_docs_mode,
+        docs_url=cfg.docs_url,
+        redoc_url=cfg.redoc_url,
+        openapi_url=cfg.openapi_url,
+    )
     app = FastAPI(
         title=cfg.title,
         version=cfg.version,
         description=cfg.description,
-        docs_url=cfg.docs_url,
-        redoc_url=cfg.redoc_url,
-        openapi_url=cfg.openapi_url,
+        docs_url=docs_url,
+        redoc_url=redoc_url,
+        openapi_url=openapi_url,
         lifespan=lifespan,
     )
+    if cfg.api_docs_mode is ApiDocsMode.AUTH:
+        configure_api_docs(
+            app,
+            mode=cfg.api_docs_mode,
+            auth_dependency=docs_auth_dependency,
+            docs_url=cfg.docs_url,
+            redoc_url=cfg.redoc_url,
+            openapi_url=cfg.openapi_url,
+        )
 
     # Attach container and pipeline to application state
     if container is not None:
