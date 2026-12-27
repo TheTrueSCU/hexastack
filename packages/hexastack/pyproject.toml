@@ -228,6 +228,9 @@ testing = [
 textual = [
     "hexastack-ui[textual]",
 ]
+totp = [
+    "hexastack-auth[totp]",
+]
 ui = [
     "hexastack-ui[all]",
 ]
@@ -237,6 +240,9 @@ valkey = [
 web = [
     "hexastack-fastapi",
     "uvicorn[standard]>=0.30.0",
+]
+webauthn = [
+    "hexastack-auth[webauthn]",
 ]
 ziti = [
     "hexastack-fastapi[ziti]",

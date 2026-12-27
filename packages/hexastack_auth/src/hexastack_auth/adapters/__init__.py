@@ -10,6 +10,11 @@ from hexastack_auth.adapters.in_memory import (
     InMemorySecurityService,
 )
 from hexastack_auth.adapters.jwt import JwtSecurityAdapter
+from hexastack_auth.adapters.mfa_memory import (
+    InMemoryChallengeStore,
+    InMemoryCredentialRepository,
+    InMemoryTotpRepository,
+)
 from hexastack_auth.adapters.oauth import (
     BaseOAuthProvider,
     GenericOidcProvider,
@@ -29,10 +34,15 @@ from hexastack_auth.adapters.password import (
     Pbkdf2PasswordHasher,
 )
 from hexastack_auth.adapters.spiffe import SpiffeWorkloadAdapter
+from hexastack_auth.adapters.totp import (
+    PyOtpAdapter,
+    StdlibTotpAdapter,
+)
 from hexastack_auth.adapters.user_repository import (
     InMemoryTokenStore,
     InMemoryUserRepository,
 )
+from hexastack_auth.adapters.webauthn import PyWebAuthnAdapter
 from hexastack_auth.adapters.webhook import (
     GitHubWebhookVerifier,
     HmacSha256Verifier,
@@ -56,17 +66,23 @@ __all__ = [
     "GitHubWebhookVerifier",
     "GoogleOAuthProvider",
     "HmacSha256Verifier",
+    "InMemoryChallengeStore",
+    "InMemoryCredentialRepository",
     "InMemoryPasswordHasher",
     "InMemorySecurityService",
     "InMemoryTokenStore",
+    "InMemoryTotpRepository",
     "InMemoryUserRepository",
     "JwksOidcSecurityAdapter",
     "JwtSecurityAdapter",
     "OpaPolicyAdapter",
     "OpenFgaPolicyAdapter",
     "Pbkdf2PasswordHasher",
+    "PyOtpAdapter",
+    "PyWebAuthnAdapter",
     "SpiffeWorkloadAdapter",
     "StandardWebhooksVerifier",
+    "StdlibTotpAdapter",
     "StripeWebhookVerifier",
     "SvixWebhookVerifier",
     "UserLifecycleHandlers",
