@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## v0.18.0 (2026-12-27)
+
+### Features
+- **Configurable OpenAPI/Swagger/ReDoc Exposure (`hexastack-fastapi`, `#362`, `#363`)**: Added `ApiDocsMode` (`public` | `auth` | `disabled`), nullable `{docs,redoc,openapi}_url`, `resolve_api_docs_urls()`, and `configure_api_docs()` (failing closed if `auth_dependency` is omitted in `auth` mode), plus optional `docs_auth_dependency` on `create_fastapi_app()`.
+
+### CI & Tooling
+- Standardized all Atheris fuzz harnesses in nightly `cflite_batch.yml` and removed PR workflow (`#360`).
+- Bumped `hexaqual` to `0.20.0` (`#364`).
+- Lockstep bump across all 18 workspace packages to `0.18.0`.
+
 ## v0.17.0 (2026-12-26)
 
 ### Features
