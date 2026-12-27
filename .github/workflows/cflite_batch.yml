@@ -1,5 +1,10 @@
 name: ClusterFuzzLite Batch Fuzzing
 
+# All Atheris harnesses run exclusively in nightly batch mode with a real
+# time budget (300s). PR CI runs fast Hypothesis property/fuzz tests instead
+# so every harness is treated uniformly without adding ~20m Docker/PyInstaller
+# latency to pull requests.
+
 on:
   schedule:
     - cron: '0 2 * * *' # Run nightly at 02:00 UTC

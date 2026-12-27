@@ -2,7 +2,7 @@
 
 Notes/Architectural Intent:
     Adopts ``WorkflowTestCase``, ``actionlint``, and ``wrkflw validate`` from
-    ``hexaqual`` (``hexastack#297``) to verify ``ci.yml``, ``cflite_pr.yml``,
+    ``hexaqual`` (``hexastack#297``) to verify ``ci.yml``, ``cflite_batch.yml``,
     ``fuzz.yml``, ``mutation_scheduled.yml``, and ``release.yml``.
 """
 
