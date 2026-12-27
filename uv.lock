@@ -2656,7 +2656,7 @@ wheels = [
 
 [[package]]
 name = "hexaqual"
-version = "0.18.0"
+version = "0.20.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "complexipy" },
@@ -2675,9 +2675,9 @@ dependencies = [
     { name = "rich" },
     { name = "typer" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/78/9e/8a720e937fe3441b73a001c5e79b799317ee8535c0ddc5374cb71e55f82d/hexaqual-0.18.0.tar.gz", hash = "sha256:ade4b8b030e8d15fdbb67531632776ba12d92dc65adcf2358fab34cbc0be4bb5", size = 7616377, upload-time = "2026-12-26T21:39:39.394Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ef/67/2385b9d731623997ee859bb165c874ecb83de084d689b9896e3238935064/hexaqual-0.20.0.tar.gz", hash = "sha256:e5fc82626f1fcdb4d9a74ca66db27bbc1a5cb00b5f30a9405c4b46e04b8eb7fc", size = 7625410, upload-time = "2026-12-27T08:00:46.84Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/65/08/4dcd1198aafd100a0a9048fb9a1a0b1969dec10da3df92d255bd81400f58/hexaqual-0.18.0-py3-none-any.whl", hash = "sha256:a4d2cb438e4bcac2e87c879ac2a3dda5263128a6e1203fd725e7544441c0617b", size = 408818, upload-time = "2026-12-26T21:39:38.312Z" },
+    { url = "https://files.pythonhosted.org/packages/95/8a/8d83f0dc95588b0bea090d6d6ef920db686d0efa9c0e6423f439ff72d22b/hexaqual-0.20.0-py3-none-any.whl", hash = "sha256:4f59be71609a66c9cd1943140c9339bd96659c65dd9dcc205aabf4b82d97f7be", size = 416100, upload-time = "2026-12-27T08:00:45.286Z" },
 ]
 
 [package.optional-dependencies]
@@ -4059,7 +4059,7 @@ ui = [
 
 [package.metadata]
 requires-dist = [
-    { name = "hexaqual", extras = ["all"], specifier = ">=0.18.0" },
+    { name = "hexaqual", extras = ["all"], specifier = ">=0.20.0" },
     { name = "hexastack-core", editable = "packages/hexastack_core" },
     { name = "hexastack-cqrs", editable = "packages/hexastack_cqrs" },
     { name = "hexastack-events", marker = "extra == 'events'", editable = "packages/hexastack_events" },
@@ -4221,7 +4221,7 @@ dev = [
     { name = "grpcio-reflection", specifier = ">=1.84.0" },
     { name = "grpcio-tools", specifier = ">=1.84.0" },
     { name = "hashids", specifier = ">=1.3.1" },
-    { name = "hexaqual", extras = ["all"], specifier = ">=0.18.0" },
+    { name = "hexaqual", extras = ["all"], specifier = ">=0.20.0" },
     { name = "hexaqueue", specifier = ">=0.18.0" },
     { name = "httpx", specifier = ">=0.28.1" },
     { name = "huey", specifier = ">=3.4.0" },
