@@ -92,12 +92,7 @@ jobs:
           uv run hexaqual test fuzz --target all --runs "$RUNS" --engine auto || true
 
       - name: Execute Full Property-Based State Machine Fuzzing
-        if: steps.rerun.outputs.reran != 'true'
-        env:
-          HEXAQUEUE_RUN_ID: ${{ vars.HEXAQUEUE_UNIFIED_RUN == 'true' && format('github-action-{0}-{1}-attempt-{2}', github.event.repository.name, github.run_id, github.run_attempt) || '' }}
         run: |
-          CLUSTER_FLAGS=()
-          if [ "${{ needs.cluster-probe.outputs.cluster_ready }}" = "true" ]; then
-            CLUSTER_FLAGS=(-- --hexaqueue --hq-server http://127.0.0.1:8000)
-          fi
-          uv run hexaqual test run -P --no-cov --allow-empty "${CLUSTER_FLAGS[@]}"
+          # Run directly on the runner so pytest --no-cov is honored (remote cluster workers
+          # invoke package nodeids with pyproject addopts --cov-fail-under=90).
+          uv run hexaqual test run -P --no-cov --allow-empty
