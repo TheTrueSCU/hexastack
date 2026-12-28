@@ -279,14 +279,21 @@ jobs:
             exit 1
           fi
           sed -i -E "s/hexastack\[(.*)\]>=[0-9]+\.[0-9]+\.[0-9]+/hexastack[\1]>=${VERSION}/g" pyproject.toml
-          # Poll with retry for PyPI CDN index propagation
-          for attempt in {1..12}; do
+          # Poll with retry for PyPI CDN index propagation and fail closed
+          # so we never open a template PR with a stale uv.lock.
+          LOCKED=false
+          for attempt in {1..20}; do
             if uv lock --refresh; then
+              LOCKED=true
               break
             fi
-            echo "Waiting for PyPI CDN index propagation (attempt $attempt/12)..."
+            echo "Waiting for PyPI CDN index propagation (attempt $attempt/20)..."
             sleep 15
           done
+          if [ "$LOCKED" != "true" ]; then
+            echo "::error::uv lock --refresh failed after 20 attempts while waiting for hexastack==${VERSION} to propagate to PyPI."
+            exit 1
+          fi
 
       - name: Check for Changes
         if: steps.check-token.outputs.enabled == 'true'
