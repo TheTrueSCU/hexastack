@@ -1,0 +1,26 @@
+interactions:
+- request:
+    body: '{"contents": [{"parts": [{"text": "Reply with exactly: PONG"}]}], "generationConfig": {"temperature": 0.0, "maxOutputTokens": 64}}'
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      content-type:
+      - application/json
+      x-goog-api-key:
+      - <REDACTED>
+    method: POST
+    uri: https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent
+  response:
+    body:
+      string: '{"candidates": [{"content": {"parts": [{"text": "PONG"}], "role": "model"}, "finishReason": "STOP"}], "usageMetadata": {"promptTokenCount": 6, "candidatesTokenCount": 1, "totalTokenCount": 7}}'
+    headers:
+      content-type:
+      - application/json; charset=UTF-8
+    status:
+      code: 200
+      message: OK
+version: 1

@@ -52,6 +52,7 @@ testing = [
     "hypothesis>=6.100.0",
     "inline-snapshot>=0.35.4",
     "pytest-archon>=0.0.7",
+    "pytest-recording>=0.13.2",
     "time-machine>=2.16.0",
 ]
 valkey = [

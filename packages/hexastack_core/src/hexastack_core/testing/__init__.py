@@ -27,12 +27,28 @@ from hexastack_core.testing.synthetic import (
     generate_synthetic_payload,
     seeded_faker,
 )
+from hexastack_core.testing.vcr import (
+    DEFAULT_FILTER_HEADERS,
+    DEFAULT_FILTER_POST_DATA_PARAMETERS,
+    DEFAULT_FILTER_QUERY_PARAMETERS,
+    DEFAULT_SENSITIVE_JSON_KEYS,
+    REDACTED_PLACEHOLDER,
+    build_vcr_config,
+    scrub_json_body,
+    scrub_vcr_request,
+    scrub_vcr_response,
+)
 
 __all__ = [
     "assert_clean_architecture",
+    "build_vcr_config",
     "ClearableRegistry",
     "cqrs_strategy",
     "create_test_runtime",
+    "DEFAULT_FILTER_HEADERS",
+    "DEFAULT_FILTER_POST_DATA_PARAMETERS",
+    "DEFAULT_FILTER_QUERY_PARAMETERS",
+    "DEFAULT_SENSITIVE_JSON_KEYS",
     "faker_strategy",
     "flag_scope",
     "freeze_time",
@@ -40,8 +56,12 @@ __all__ = [
     "get_layer_restrictions",
     "isolate_registries",
     "parametrize_flags",
+    "REDACTED_PLACEHOLDER",
     "require_extra",
     "require_feature",
+    "scrub_json_body",
+    "scrub_vcr_request",
+    "scrub_vcr_response",
     "seeded_faker",
     "TestRuntime",
 ]

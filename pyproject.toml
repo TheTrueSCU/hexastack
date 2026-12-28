@@ -99,6 +99,7 @@ dev = [
     "pytest-gremlins>=1.9.0",
     "pytest-playwright>=0.9.0",
     "pytest-randomly>=5.0.0",
+    "pytest-recording>=0.13.2",
     "pytest-xdist>=3.8.0",
     "rope>=1.15.0",
     "ruff>=0.16.6",
@@ -150,6 +151,7 @@ addopts = "-n auto --import-mode=importlib --ignore=examples --ignore=tests/e2e 
 consider_namespace_packages = true
 markers = [
     "e2e: End-to-end browser and UI tests (run with uv run pytest tests/e2e)",
+    "live_ai: Live LLM/MCP integration tests requiring GEMINI_API_KEY (nightly/manual)",
     "demo: Feature demo recording test (run with RECORD_DEMO=1 uv run pytest tests/e2e -m demo)",
     "ch01: Tutorial Chapter 1 tests",
     "ch02: Tutorial Chapter 2 tests",
