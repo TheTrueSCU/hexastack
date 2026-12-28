@@ -1,0 +1,57 @@
+name: Nightly Live AI Integration
+
+on:
+  schedule:
+    - cron: "15 7 * * *"  # 07:15 UTC daily
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "Gemini model identifier for live smoke check"
+        required: false
+        type: string
+        default: "gemini-3.8-flash"
+
+permissions:
+  contents: read
+
+jobs:
+  live-ai:
+    name: Live Gemini Smoke Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check GEMINI_API_KEY
+        id: check_key
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -z "${GEMINI_API_KEY:-}" ]; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::GEMINI_API_KEY is not set; skipping nightly live AI test."
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout Repository
+        if: steps.check_key.outputs.enabled == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Install uv
+        if: steps.check_key.outputs.enabled == 'true'
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Set up Python
+        if: steps.check_key.outputs.enabled == 'true'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Install Dependencies
+        if: steps.check_key.outputs.enabled == 'true'
+        run: uv sync --all-packages --dev
+
+      - name: Run Live AI Smoke Tests
+        if: steps.check_key.outputs.enabled == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          HEXASTACK_LIVE_GEMINI_MODEL: ${{ github.event.inputs.model || 'gemini-3.8-flash' }}
+        run: uv run pytest packages/hexastack_ai/tests/integration/test_gemini_live.py -m live_ai --no-cov -q

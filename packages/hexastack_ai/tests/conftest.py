@@ -1,8 +1,10 @@
 from collections.abc import Callable
+from typing import Any
 
 import pytest
 
 from hexastack_core.adapters.ai import InMemoryLlmProvider
+from hexastack_core.testing.vcr import build_vcr_config
 from hexastack_cqrs.infra.pipeline import ExecutionPipeline, create_pipeline
 from hexastack_cqrs.infra.registries import (
     CommandRegistry,
@@ -44,3 +46,9 @@ def create_pipeline_fixture() -> Callable[..., ExecutionPipeline]:
 def mock_llm() -> InMemoryLlmProvider:
     """Fixture providing a clean InMemoryLlmProvider instance for tests."""
     return InMemoryLlmProvider()
+
+
+@pytest.fixture(scope="module")
+def vcr_config() -> dict[str, Any]:
+    """Return hardened VCR.py config with secret/token scrubbing enabled."""
+    return build_vcr_config(record_mode="none")
