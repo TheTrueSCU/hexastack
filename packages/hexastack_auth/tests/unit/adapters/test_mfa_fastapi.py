@@ -212,3 +212,14 @@ def test_totp_and_recovery_code_endpoints() -> None:
     disabled = client.post("/auth/mfa/totp/disable", json={"user_id": "alice"})
     assert disabled.status_code == 200
     assert disabled.json()["disabled"] is True
+
+
+@pytest.mark.parametrize("bad_window", [-1, -100, 6, 1000])
+def test_totp_verify_rejects_out_of_bounds_valid_window(bad_window: int) -> None:
+    client, _ = _build_client()
+    response = client.post(
+        "/auth/mfa/totp/verify",
+        json={"user_id": "alice", "code": "123456", "valid_window": bad_window},
+    )
+    status_code = response.status_code
+    assert status_code == 422

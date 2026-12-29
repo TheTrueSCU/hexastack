@@ -16,13 +16,13 @@
 | [`hexastack-events`](https://pypi.org/project/hexastack-events/) | CloudEvents 1.0 specifications and Transactional Outbox pattern engine. | `hexastack[events]` |
 | [`hexastack-fastapi`](https://pypi.org/project/hexastack-fastapi/) | FastAPI routing decorators, session middleware, CQRS routing, and auth. | `hexastack[fastapi]` |
 | [`hexastack-flags`](https://pypi.org/project/hexastack-flags/) | CNCF OpenFeature integration (Flagd, Unleash, Flipt providers). | `hexastack[flags]` |
-| [`hexastack-flow`](https://pypi.org/project/hexastack-flow/) | Hexagonal workflow engine adapter integrating `hexaflow` with CQRS, DB, and Events. | `hexastack[flow]` |
+| [`hexastack-flow`](https://pypi.org/project/hexastack-flow/) | Hexagonal workflow engine adapter integrating [`hexaflow`](https://dopplereffect.us/hexaflow/) with CQRS, DB, and Events. | `hexastack[flow]` |
 | [`hexastack-graphql`](https://pypi.org/project/hexastack-graphql/) | Strawberry GraphQL presentation adapter over CQRS. | `hexastack[graphql]` |
 | [`hexastack-grpc`](https://pypi.org/project/hexastack-grpc/) | Protobuf schema compilation, async gRPC server, and bidirectional streaming. | `hexastack[grpc]` |
 | [`hexastack-logging`](https://pypi.org/project/hexastack-logging/) | Structured JSON logging, PII sanitization, and Logfire integration. | Core dependency |
 | [`hexastack-mcp`](https://pypi.org/project/hexastack-mcp/) | Hardened Model Context Protocol (MCP) server, tool/resource/prompt registry, and SSE transport security. | `hexastack[mcp]` |
 | [`hexastack-otel`](https://pypi.org/project/hexastack-otel/) | OpenTelemetry distributed tracing and OTLP exporters. | `hexastack[otel]` |
-| [`hexastack-qual`](https://pypi.org/project/hexastack-qual/) | Hexagonal quality, governance, and release engineering adapter integrating `hexaqual` with CQRS, MCP, UI, and Events. | `hexastack[qual]` |
+| [`hexastack-qual`](https://pypi.org/project/hexastack-qual/) | Hexagonal quality, governance, and release engineering adapter integrating [`hexaqual`](https://dopplereffect.us/hexaqual/) with CQRS, MCP, UI, and Events. | `hexastack[qual]` |
 | [`hexastack-ui`](https://pypi.org/project/hexastack-ui/) | Interactive NiceGUI reactive DevTools console, command dispatcher, and telemetry visualizer. | `hexastack[ui]` |
 
 *(Note: Quality, testing, and release engineering are powered by the standalone [`hexaqual`](https://github.com/TheTrueSCU/hexaqual) suite).*
