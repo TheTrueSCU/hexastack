@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
+from threading import Barrier
 
 import pytest
 
@@ -56,6 +58,31 @@ class TestInMemoryChallengeStore:
         )
         store.store(ch)
         assert store.consume("ch-exp", now=now) is None
+
+    def test_concurrent_consume_is_strictly_single_use(self) -> None:
+        store = InMemoryChallengeStore()
+        now = datetime(2026, 5, 1, 10, 0, tzinfo=UTC)
+        ch = PasskeyChallenge(
+            challenge="ch-race",
+            purpose="authentication",
+            rp_id="localhost",
+            expires_at=now + timedelta(minutes=5),
+        )
+        store.store(ch)
+        workers = 12
+        barrier = Barrier(workers)
+
+        def _try_consume(_: int) -> PasskeyChallenge | None:
+            barrier.wait(timeout=5)
+            return store.consume("ch-race", purpose="authentication", now=now)
+
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            results = list(pool.map(_try_consume, range(workers)))
+
+        winners = [r for r in results if r is not None]
+        winner_count = len(winners)
+        assert winner_count == 1
+        assert winners[0] == ch
 
 
 class TestInMemoryCredentialRepository:

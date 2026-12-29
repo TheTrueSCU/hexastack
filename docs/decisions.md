@@ -91,6 +91,9 @@
   - CQRS bus pipeline tests in `hexastack-cqrs`.
   - Multi-transport integration tests verifying identical outcomes across HTTP, CLI, and gRPC.
 
+- **Amendment (2026-12-28) — Hexaqueue Task Dispatch Adapter**:
+  `hexastack_events.adapters.tasks.hexaqueue` extends the protocol-neutral task/event bus boundary with a `hexaqueue` backing adapter so domain handlers dispatch background tasks to distributed workers without coupling `domain/` or `ports/` to the queue transport.
+
 ---
 
 ### ADR-004: Dual-Implementation Oracle Testing & Hypothesis State Fuzzing
@@ -147,6 +150,9 @@
 - **Enforcement Mechanism**:
   - `hexastack-flow` workflow runner and saga simulation tests (`tests/e2e/test_devtools_ui.py`).
   - Hermetic compensation verification in `hexaflow` (`tests/unit/test_saga_compensation.py`).
+
+- **Amendment (2026-12-28) — Distributed Fanout Runner (`hexaqueue_fanout`)**:
+  `hexastack_flow.adapters.runners.hexaqueue_fanout` implements an external runner adapter that dispatches DAG fanout steps onto a `hexaqueue` cluster while preserving Hexaflow's compensation and checkpoint invariants at the orchestrator boundary.
 
 ---
 
@@ -439,6 +445,27 @@
   - *Replacing domain-specific composites*: Rejected; explicit composites remain appropriate when orchestration or custom reporting (e.g., `CompositeScanReport`) goes beyond uniform method fan-out.
 - **Enforcement Mechanism**:
   - Unit and Hypothesis property tests in `packages/hexastack_core/tests/unit/ports/test_composite.py`, `packages/hexastack_core/tests/unit/infra/test_composite.py`, `packages/hexastack_core/tests/unit/infra/test_container.py`, and per-port contract tests (`test_notification.py`, `test_logging.py`, `test_metrics.py`, `test_clock.py`, `test_unit_of_work.py`).
+
+---
+
+### ADR-022: Multi-Factor Authentication (RFC 6238 TOTP & WebAuthn/FIDO2 Passkeys)
+
+- **Date & Milestone**: 2026-12-28 (`hexastack-auth`)
+- **Status**: Accepted
+- **Context & Problem Statement**:
+  Applications built on `hexastack-auth` require phishing-resistant passkeys (WebAuthn/FIDO2) and authenticator-app TOTP 2FA with single-use recovery codes, without pulling heavyweight native/cryptographic dependencies into the base `hexastack-auth` install or coupling FastAPI routes to a specific database or cache.
+- **Decision**:
+  Define pure domain aggregates (`TotpEnrollment`, `MfaRecoveryCode`, `PasskeyChallenge`, `WebAuthnCredential`) in `hexastack_auth.domain.mfa` and hexagonal ports (`TotpPort`, `PasskeyPort`, `ChallengeStorePort`, `CredentialRepositoryPort`, `TotpRepositoryPort`) in `hexastack_auth.ports.mfa`. Provide a zero-dependency `StdlibTotpAdapter` (defaulting to `Pbkdf2PasswordHasher` for recovery codes), optional `PyOtpAdapter` (`[totp]` extra) and `PyWebAuthnAdapter` (`[webauthn]` extra) loaded via `require_dependency`, thread-safe reference adapters in `hexastack_auth.adapters.mfa_memory`, and a drop-in FastAPI router factory `create_mfa_router` in `hexastack_auth.adapters.mfa_fastapi`.
+- **The Invariant ("The Why")**:
+  - **Challenge Single-Use & Atomicity**: WebAuthn ceremony challenges must be consumed atomically and rejected on expiry or purpose mismatch (no replay via concurrent requests).
+  - **Monotonic Replay/Clone Protection**: TOTP verification rejects any matched time-step `<= last_used_step` (`MfaReplayError`), and WebAuthn assertion verification rejects non-incrementing/regressing counters whenever either counter is non-zero (`CloneDetectedError`).
+  - **Bounded Clock-Skew Windows**: HTTP request validation (`TotpVerifyRequest.valid_window`) bounds accepted skew to `[0, 5]` to prevent negative-window bypasses and brute-force/DoS window expansion.
+  - **Salted Single-Use Recovery Codes**: Recovery codes are stored only as salted hashes via `PasswordHasherPort` and consumed atomically so reuse always fails.
+- **Alternatives Considered & Rejected**:
+  - *Mandatory `pyotp` / `webauthn` base dependencies*: Rejected to keep base `hexastack-auth` lightweight and pure-stdlib where possible.
+  - *Hard-coded SQL/Redis MFA storage*: Rejected in favor of repository/challenge-store ports with thread-safe in-memory reference adapters.
+- **Enforcement Mechanism**:
+  - Unit tests (`test_totp.py`, `test_webauthn.py`, `test_mfa_memory.py`, `test_mfa_fastapi.py`), Hypothesis properties (`test_mfa_properties.py`), and Atheris fuzz harnesses (`test_fuzz_mfa_parsers.py`, `test_fuzz_webauthn.py`) in `packages/hexastack_auth/tests/`.
 
 ---
 

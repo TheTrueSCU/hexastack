@@ -15,10 +15,19 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from hexastack_auth.adapters.totp import StdlibTotpAdapter, _normalize_recovery_code
+from hexastack_auth.adapters.mfa_memory import InMemoryTotpRepository
+from hexastack_auth.adapters.totp import (
+    PyOtpAdapter,
+    StdlibTotpAdapter,
+    _normalize_recovery_code,
+)
 from hexastack_auth.adapters.webauthn import _b64url_decode, _b64url_encode
 from hexastack_auth.domain.exceptions import MfaReplayError
-from hexastack_auth.domain.mfa import PasskeyChallenge, WebAuthnCredential
+from hexastack_auth.domain.mfa import (
+    MfaRecoveryCode,
+    PasskeyChallenge,
+    WebAuthnCredential,
+)
 
 _TOTP = StdlibTotpAdapter()
 _BASE32_SECRET = st.binary(min_size=10, max_size=32).map(
@@ -229,3 +238,93 @@ def test_passkey_challenge_expiration_monotonicity(
     expired = record.is_expired(now=now)
     expected = delta_seconds >= 0
     assert expired is expected
+
+
+@given(
+    secret=_BASE32_SECRET,
+    ts=_EPOCH_SECONDS,
+    period=st.sampled_from([15, 30, 60]),
+    valid_window=st.integers(min_value=0, max_value=3),
+)
+@settings(max_examples=40, deadline=None)
+def test_stdlib_and_pyotp_adapters_agree(
+    secret: str,
+    ts: int,
+    period: int,
+    valid_window: int,
+) -> None:
+    """Verify StdlibTotpAdapter and PyOtpAdapter produce and verify identical codes.
+
+    Args:
+        secret: Generated Base32 TOTP secret.
+        ts: Unix timestamp in seconds.
+        period: TOTP time-step duration in seconds.
+        valid_window: Clock-skew step window.
+
+    Returns:
+        None.
+
+    Notes/Architectural Intent:
+        Differential oracle test ensuring both RFC 6238 adapters are strictly
+        interchangeable across timestamps, intervals, and drift windows.
+    """
+    pyotp_adapter = PyOtpAdapter()
+    now = datetime.fromtimestamp(ts, tz=UTC)
+    stdlib_code = _TOTP.generate_code(secret=secret, period=period, now=now)
+    pyotp_code = pyotp_adapter.generate_code(secret=secret, period=period, now=now)
+    codes_match = stdlib_code == pyotp_code
+    assert codes_match is True
+
+    step_stdlib = _TOTP.verify_code(
+        secret=secret,
+        code=pyotp_code,
+        valid_window=valid_window,
+        period=period,
+        now=now,
+    )
+    step_pyotp = pyotp_adapter.verify_code(
+        secret=secret,
+        code=stdlib_code,
+        valid_window=valid_window,
+        period=period,
+        now=now,
+    )
+    steps_match = step_stdlib == step_pyotp
+    assert steps_match is True
+
+
+@given(
+    code_hashes=st.lists(
+        st.text(min_size=8, max_size=32).filter(lambda s: bool(s.strip())),
+        min_size=1,
+        max_size=10,
+        unique=True,
+    ),
+    target_idx=st.integers(min_value=0, max_value=9),
+)
+@settings(max_examples=40, deadline=None)
+def test_recovery_code_single_use_consumption(
+    code_hashes: list[str],
+    target_idx: int,
+) -> None:
+    """Verify consuming a recovery code succeeds once and invalidates duplicates.
+
+    Args:
+        code_hashes: Distinct hashed recovery codes.
+        target_idx: Index selector wrapped modulo ``len(code_hashes)``.
+
+    Returns:
+        None.
+
+    Notes/Architectural Intent:
+        Enforces single-use recovery-code semantics at the repository boundary.
+    """
+    repo = InMemoryTotpRepository()
+    records = [MfaRecoveryCode(user_id="alice", code_hash=h) for h in code_hashes]
+    repo.save_recovery_codes("alice", records)
+    chosen = code_hashes[target_idx % len(code_hashes)]
+
+    first = repo.mark_recovery_code_used("alice", chosen)
+    second = repo.mark_recovery_code_used("alice", chosen)
+    assert first is True
+    assert second is False

@@ -94,7 +94,7 @@ class TotpVerifyRequest(BaseModel):
 
     user_id: str
     code: str = Field(min_length=6, max_length=12)
-    valid_window: int = 1
+    valid_window: int = Field(default=1, ge=0, le=5)
 
 
 class TotpUserRequest(BaseModel):

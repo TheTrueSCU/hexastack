@@ -174,3 +174,51 @@ class TestPyWebAuthnAdapter:
                 adapter.verify_authentication(
                     credential={}, challenge=valid_auth, stored_credential=cred
                 )
+
+    @pytest.mark.parametrize(
+        ("stored_count", "new_count", "should_raise"),
+        [
+            (0, 0, False),  # Platform authenticators without counters
+            (0, 1, False),  # Initial increment from zero
+            (5, 5, True),  # Non-incrementing non-zero counter
+            (5, 4, True),  # Rollback
+            (0xFFFFFFFF, 0xFFFFFFFF, True),  # Max 32-bit uint non-increment
+            (0xFFFFFFFF, 0, True),  # 32-bit wraparound/overflow to zero
+        ],
+    )
+    def test_sign_count_boundary_clone_detection(
+        self,
+        stored_count: int,
+        new_count: int,
+        should_raise: bool,
+    ) -> None:
+        fake = _fake_webauthn(auth_sign_count=new_count)
+        cred = WebAuthnCredential(
+            credential_id="Y3JlZC1yYXctaWQ",
+            user_id="alice",
+            public_key=b"pk",
+            sign_count=stored_count,
+        )
+        valid_auth = PasskeyChallenge(
+            challenge="abc",
+            purpose="authentication",
+            rp_id="example.com",
+            user_id="alice",
+            expires_at=datetime.now(UTC) + timedelta(minutes=5),
+        )
+        with patch.dict(sys.modules, {"webauthn": fake}):
+            adapter = PyWebAuthnAdapter(
+                rp_id="example.com",
+                rp_name="Hexastack",
+                origin="https://example.com",
+            )
+            if should_raise:
+                with pytest.raises(CloneDetectedError):
+                    adapter.verify_authentication(
+                        credential={}, challenge=valid_auth, stored_credential=cred
+                    )
+            else:
+                result = adapter.verify_authentication(
+                    credential={}, challenge=valid_auth, stored_credential=cred
+                )
+                assert result == new_count
