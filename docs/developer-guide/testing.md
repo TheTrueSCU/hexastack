@@ -1,6 +1,8 @@
 # Testing & Dual-Implementation Oracle Rigor
 
 > **Mathematical Correctness via Hexagonal Symmetry**: In enterprise systems, high test line coverage ($\ge 90\%$) is a necessary baseline, but it does not prove that an optimized, concurrent, or database-backed implementation behaves identically to its specification across arbitrary sequences of operations. Hexastack combines the Hexagonal Testing Pyramid with **Stateful Dual-Implementation Oracle Testing** powered by [Hypothesis](https://hypothesis.readthedocs.io/).
+>
+> **Shared Pytest Fixtures & Quality Gates**: For reusable GitHub/CI pytest fixtures (`github_api`, `github_event`, `github_actions_env`) and gate configurations (`hexaqual sanity`, `hexaqual parity`), see the canonical [**Hexaqual Pytest Fixtures Guide**](https://dopplereffect.us/hexaqual/pytest-fixtures/).
 
 ---
 
