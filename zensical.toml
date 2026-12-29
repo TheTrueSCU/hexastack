@@ -21,7 +21,9 @@ nav = [
             { "Chapter 7: High-Performance gRPC" = "tutorials/todo-app/07-high-performance-grpc-and-microservices.md" }
         ]},
         { "Financial Ledger & Invariants" = "tutorials/financial-ledger.md" },
-        { "Saga Trip Booking" = "tutorials/trip-booking.md" }
+        { "Saga Trip Booking" = "tutorials/trip-booking.md" },
+        { "End-to-End Orchestration Pipeline" = "tutorials/orchestration-pipeline.md" },
+        { "Hexagonal Boundaries with Hexaqual" = "tutorials/hexagonal-boundaries-hexaqual.md" }
     ]},
     { "Architecture" = "architecture.md" },
     { "Composite Adapters & Conflict Policies" = "developer-guide/composite-adapters.md" },
@@ -32,7 +34,9 @@ nav = [
     { "Interactive Sandbox Terminals" = "developer-guide/sandbox-terminals.md" },
     { "Ecosystem Architecture" = "ecosystem.md" },
     { "AI Guardrails & Agent Context" = "ai-guardrails.md" },
-    { "Developer Tools" = "tools.md" },
+    { "Developer Tools" = "developer-guide/tools.md" },
+    { "Hexaflow Integration (hexastack-flow)" = "developer-guide/hexastack-flow.md" },
+    { "Hexaqual Integration (hexastack-qual)" = "developer-guide/hexastack-qual.md" },
     { "Packages" = "packages.md" },
     { "Blog" = "blog/index.md" },
     { "Compliance & Regulatory" = "compliance.md" }
