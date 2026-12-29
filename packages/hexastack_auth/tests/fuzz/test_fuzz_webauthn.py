@@ -113,25 +113,25 @@ def fuzz_one_input(data: bytes) -> None:
     t0 = time.perf_counter()
     for candidate in _build_candidate_credentials(data):
         try:
-            _ADAPTER.verify_registration(
-                credential=candidate,
-                challenge=_REG_CHALLENGE,
-            )
-        except (PasskeyError, ChallengeExpiredError):
-            pass
+            with contextlib.suppress(PasskeyError, ChallengeExpiredError):
+                _ADAPTER.verify_registration(
+                    credential=candidate,
+                    challenge=_REG_CHALLENGE,
+                )
         except Exception as exc:
             raise AssertionError(
                 f"Unhandled exception in verify_registration: {type(exc).__name__}: {exc}"
             ) from exc
 
         try:
-            _ADAPTER.verify_authentication(
-                credential=candidate,
-                challenge=_AUTH_CHALLENGE,
-                stored_credential=_STORED_CRED,
-            )
-        except (PasskeyError, ChallengeExpiredError, CloneDetectedError):
-            pass
+            with contextlib.suppress(
+                PasskeyError, ChallengeExpiredError, CloneDetectedError
+            ):
+                _ADAPTER.verify_authentication(
+                    credential=candidate,
+                    challenge=_AUTH_CHALLENGE,
+                    stored_credential=_STORED_CRED,
+                )
         except Exception as exc:
             raise AssertionError(
                 f"Unhandled exception in verify_authentication: {type(exc).__name__}: {exc}"
