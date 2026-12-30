@@ -28,12 +28,12 @@ pgvector = [
 ]
 duckdb = [
     "duckdb>=1.0.0",
-    "pyarrow>=14.0.0",
+    "pyarrow>=26.0.1",
 ]
 analytics = [
     "connectorx>=0.4.0",
     "polars>=1.0.0",
-    "pyarrow>=14.0.0",
+    "pyarrow>=26.0.1",
 ]
 migrations = [
     "alembic>=1.13.0",
@@ -47,7 +47,7 @@ all = [
     "pgvector>=0.3.0",
     "polars>=1.0.0",
     "psycopg[binary]>=3.2.0",
-    "pyarrow>=14.0.0",
+    "pyarrow>=26.0.1",
 ]
 
 [project.entry-points."hexastack.bootstrappers"]
