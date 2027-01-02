@@ -1,5 +1,22 @@
 # CHANGELOG
 
+## v0.19.0 (2027-01-01)
+
+### Features
+- **VCR Cassette Helpers & Nightly Live AI Check (`hexastack-core`, `#373`)**: Added `hexastack_core.testing.vcr`, `pytest-recording` integration, and `live_ai_nightly.yml`.
+
+### Fixes
+- **Lazy-Load `hexastack_core.testing` (`hexastack-core`, `#391`, `#392`)**: Added pure-stdlib `hexastack_core.utils.lazy_exports` (`resolve_lazy_export`, `get_lazy_dir`) and switched `hexastack_core/__init__.py` to PEP 562 lazy loading so production runtimes without `pytest` can import `hexastack_core` (unblocks `hexaqueue#509`).
+- **Pin `.python-version` to `3.13` (`#392`)**: Ensures cluster workers resolve compatible Python ABI wheels (e.g. `atheris`, `connectorx`) instead of defaulting to CPython 3.15.
+- **Security Bump (`#390`)**: Bumped `pyarrow` to `27.0.0` in root and `examples/todo-app` (`GHSA-9v8h-qqgm-4m35`).
+- **Auditor & Fuzzing Fixes (`#381`, `#382`, `#383`)**: Added Atheris harnesses, Hypothesis properties, and CloudEventStruct JSON/MessagePack benchmarks.
+
+### CI & Tooling
+- Bumped `hexaqual[all]` to `>=0.23.0` and `.pre-commit-config.yaml` rev to `v0.23.0` (`870c102`).
+- Adopted `prek` + umbrella hooks (`#389`) and `hexaqual v0.21.0` audit/triage workflows (`#374`).
+- Relocated tools guide, added flow/qual guides, and joint tutorials (`#385`).
+- Lockstep bump across all 18 workspace packages to `0.19.0`.
+
 ## v0.18.0 (2026-12-27)
 
 ### Features
