@@ -60,7 +60,7 @@ repos:
         files: ^packages/.*\.css$
 
   - repo: https://github.com/TheTrueSCU/hexaqual
-    rev: b1a5a5e9216259895cf5beafaf0f33b421d74b2f # pragma: allowlist secret (v0.22.1)
+    rev: 870c1025c4a83e781cc689da5ebda5b84e196d78 # pragma: allowlist secret (v0.23.0)
     hooks:
       - id: hexaqual-pre-commit-all
       - id: hexaqual-pre-push-all
