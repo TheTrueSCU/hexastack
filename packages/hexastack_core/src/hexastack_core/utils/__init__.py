@@ -34,6 +34,10 @@ from hexastack_core.utils.imports import (
     optional_dependency,
     require_dependency,
 )
+from hexastack_core.utils.lazy_exports import (
+    get_lazy_dir,
+    resolve_lazy_export,
+)
 from hexastack_core.utils.runtime import (
     RuntimeProfile,
     get_memory_footprint,
@@ -55,6 +59,7 @@ __all__ = [
     "create_context_var",
     "create_task_group",
     "get_correlation_id",
+    "get_lazy_dir",
     "get_memory_footprint",
     "get_runtime_profile",
     "get_snoop_tracer",
@@ -67,6 +72,7 @@ __all__ = [
     "new_correlation_id",
     "optional_dependency",
     "require_dependency",
+    "resolve_lazy_export",
     "runnify",
     "RuntimeProfile",
     "set_correlation_id",
